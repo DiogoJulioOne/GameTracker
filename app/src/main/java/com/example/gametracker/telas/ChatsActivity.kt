@@ -24,6 +24,7 @@ import android.view.inputmethod.InputMethodManager
 
 /** Lista de amigos com atualização em tempo real e pesquisa sem conversas duplicadas. */
 class ChatsActivity : AppCompatActivity() {
+    private val preferencias by lazy { com.example.gametracker.utils.PreferenciasConversa(this) }
     private val social = SocialRepository()
     private lateinit var lista: LinearLayout
     private lateinit var pesquisa: EditText
@@ -43,6 +44,7 @@ class ChatsActivity : AppCompatActivity() {
         val naoLida: TextView = raiz.findViewById(R.id.indicadorNaoLida)
         var nome: String = "Jogador"
         var nickname: String = ""
+        var avatar: String = ""
         var mensagem: SocialRepository.Mensagem? = null
         var ultimoVisto: String? = null
     }
@@ -51,12 +53,13 @@ class ChatsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_chats)
         BottomNavigationHelper.configurar(this, BottomNavigationHelper.BottomTab.CHAT)
+        com.example.gametracker.utils.CabecalhoGameTracker.configurar(this)
         lista = findViewById(R.id.listaConversas)
         pesquisa = findViewById(R.id.pesquisaConversas)
-        findViewById<android.widget.Button>(R.id.botaoAmigosConversas).setOnClickListener {
+        findViewById<android.view.View>(R.id.botaoAmigosConversas).setOnClickListener {
             startActivity(Intent(this, AmigosActivity::class.java))
         }
-        findViewById<android.widget.Button>(R.id.botaoNotificacoesConversas).setOnClickListener {
+        findViewById<android.view.View>(R.id.botaoNotificacoesConversas).setOnClickListener {
             startActivity(Intent(this, NotificacoesActivity::class.java))
         }
         pesquisa.addTextChangedListener(object : android.text.TextWatcher {
@@ -99,12 +102,16 @@ class ChatsActivity : AppCompatActivity() {
                         if (token != geracao || linhas[amizade.id] !== linha) return@launch
                         linha.nome = perfil?.nome?.ifBlank { "Jogador" } ?: "Jogador"
                         linha.nickname = perfil?.nickname.orEmpty()
+                        linha.avatar = perfil?.avatar.orEmpty()
                         linha.titulo.text = linha.nome
                         linha.apelido.text = if (linha.nickname.isBlank()) "Novo amigo" else "@${linha.nickname}"
                         desenhar()
-                        if (perfil != null) AvatarStorage.mostrar(this@ChatsActivity, linha.foto, perfil.avatar)
+                        AvatarStorage.mostrar(this@ChatsActivity, linha.foto, linha.avatar)
+                    } catch (cancelado: kotlinx.coroutines.CancellationException) {
+                        throw cancelado
                     } catch (_: Exception) {
                         // A falta do perfil público não deve esconder uma amizade válida.
+                        AvatarStorage.mostrar(this@ChatsActivity, linha.foto, "")
                     }
                 }
                 escutasMensagens[amizade.id] = social.acompanharUltimaMensagem(amizade.id) { msg ->
@@ -159,7 +166,8 @@ class ChatsActivity : AppCompatActivity() {
         val abrir = {
             startActivity(Intent(this, ChatActivity::class.java)
                 .putExtra(ChatActivity.EXTRA_AMIZADE_ID, id)
-                .putExtra(ChatActivity.EXTRA_NOME, linha.nome))
+                .putExtra(ChatActivity.EXTRA_NOME, linha.nome)
+                .putExtra(ChatActivity.EXTRA_AVATAR, linha.avatar))
         }
         view.setOnClickListener { abrir() }
         linha.foto.setOnClickListener {
@@ -171,7 +179,7 @@ class ChatsActivity : AppCompatActivity() {
     }
 
     private fun atualizarResumo(linha: LinhaAmigo) {
-        val msg = linha.mensagem
+        val msg = linha.mensagem?.takeIf { it.timestamp == 0L || it.timestamp > preferencias.ocultoAte(linha.id) }
         if (msg == null) {
             linha.ultima.text = "Vocês são amigos! Inicie uma conversa."
             linha.hora.text = ""

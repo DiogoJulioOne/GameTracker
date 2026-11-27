@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="0dp" android:layout_height="82dp" android:layout_weight="1" android:layout_marginHorizontal="3dp" android:clipToOutline="true" android:foreground="@drawable/scrim_capa">
+ <TextView android:id="@+id/textoTituloEmComum" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom|start" android:padding="8dp" android:textColor="@color/white" android:textSize="12sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end" />
+</FrameLayout>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aproximação do logo. Para ficar 100% igual, exporte o ícone do Figma como SVG
+     e use File > New > Vector Asset > Local file, com o nome ic_gamepad. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="72dp"
+    android:height="42dp"
+    android:viewportWidth="72"
+    android:viewportHeight="42">
+    <path
+        android:pathData="M21,3 H51 A18,18 0 0 1 51,39 H21 A18,18 0 0 1 21,3 Z"
+        android:strokeColor="#C084FC"
+        android:strokeWidth="5"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M21,13 V29 M13,21 H29"
+        android:strokeColor="#C084FC"
+        android:strokeWidth="4.5"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M52,15 m-4.5,0 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0"
+        android:fillColor="#C084FC" />
+    <path
+        android:pathData="M59,25 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0"
+        android:fillColor="#C084FC" />
+</vector>

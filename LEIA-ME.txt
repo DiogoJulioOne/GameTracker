@@ -1,0 +1,26 @@
+GAMETRACKER - TELAS DE LOGIN E CADASTRO (v2)
+
+ARQUIVOS
+  res/layout/activity_login.xml        (visual inalterado; só atributos de teclado/autofill)
+  res/layout/activity_register.xml     (visual inalterado; só atributos de teclado/autofill)
+  res/drawable/*.xml                   (fundos, botões, ícones)
+  res/values/colors_gametracker.xml    (cores com prefixo gt_)
+  kotlin/FormValidation.kt             (regras de validação; sem dependências do projeto)
+  kotlin/LoginActivity.kt
+  kotlin/RegisterActivity.kt
+
+COPIAR PARA
+  res/*  ->  app/src/main/res/
+  kotlin/*.kt -> app/src/main/java/<seu.pacote>/   (ajuste a linha "package")
+
+AINDA NECESSARIO
+  - res/drawable/banner_login.png (exportar do Figma)
+  - Opcional: ic_gamepad como SVG exportado do Figma
+  - Dependencia core-ktx (ja vem nos templates padrao) por causa do doAfterTextChanged
+
+PONTOS DE INTEGRACAO: procure por "TODO [" nos arquivos .kt
+  [FIREBASE-AUTH / LOGIN]      LoginActivity.signIn
+  [FIREBASE-AUTH / RECUPERACAO] LoginActivity.onEsqueciSenhaClicked
+  [FIREBASE-AUTH / CADASTRO]   RegisterActivity.createAccount
+  [FIRESTORE / PERFIL]         RegisterActivity.createAccount
+  [NAVEGACAO]                  LoginActivity.onCriarContaClicked, RegisterActivity.onVoltar/onJaTemConta

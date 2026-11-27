@@ -5,6 +5,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
+        android:name=".GameTrackerApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -13,6 +14,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.GameTracker">
+        <activity android:name=".telas.ConfiguracoesActivity" android:exported="false" />
         <activity android:name=".telas.RankingActivity" android:exported="false" />
         <activity android:name=".telas.PerfilPublicoActivity" android:exported="false" />
         <activity android:name=".telas.AmigosActivity" android:exported="false" />
@@ -28,7 +30,7 @@
             android:name=".telas.EditarPerfilActivity"
             android:exported="false" />
         <activity
-            android:name=".telas.ChatActivity"
+            android:name=".telas.ChatActivity" android:windowSoftInputMode="adjustResize"
             android:exported="false" />
         <activity
             android:name=".telas.ChatsActivity"
@@ -44,7 +46,8 @@
             android:exported="false" />
         <activity
             android:name=".telas.CadastroActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".MainActivity"
             android:exported="false" />

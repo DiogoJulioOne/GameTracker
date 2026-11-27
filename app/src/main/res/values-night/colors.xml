@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+ <color name="fundo">#FF100B19</color><color name="fundo_neon">#FF21112D</color>
+ <color name="fundo_cartao">#FF21162D</color><color name="superficie">#FF281935</color><color name="card_luz">#FF392448</color>
+ <color name="borda">#FF623475</color><color name="destaque">#FFD98AFD</color><color name="destaque_escuro">#FFA855DF</color>
+ <color name="botao_lilas">#FFCB8DF4</color><color name="botao_lilas_text">#FF000000</color><color name="ripple_light">#33FFFFFF</color><color name="ripple_dark">#25000000</color>
+ <color name="acao_excluir">#FFE67B9C</color><color name="acao_excluir_fundo">#FFCB8DF4</color><color name="acao_excluir_escuro">#FFB35C7A</color>
+ <color name="status_fundo">#FF372048</color><color name="texto">#FFFCF7FF</color><color name="texto_secundario">#FFC4B2D0</color>
+ <color name="black">#FF000000</color><color name="white">#FFFFFFFF</color><color name="botao_lilas_ativo">#FFE9AEFF</color><color name="botao_secundario_fundo">#FFC398E8</color>
+ <color name="nav_roxo_inativo">#FF21162A</color><color name="nav_texto_inativo">#FFD5C7E1</color><color name="nav_fundo">#FF1C1226</color>
+ <color name="dourado_podio">#FFFFD36A</color><color name="cor_bolha_recebida">#FF372440</color><color name="texto_bolha_recebida">#FFFFFFFF</color>
+ <color name="cor_bolha_enviada">#FFCB8DF4</color><color name="cor_hora_enviada">#FF3B174B</color><color name="borda_bolha">#FF704381</color>
+ <color name="gt_green">#FF3BEE93</color><color name="gt_input">#FF301D3D</color><color name="gt_soft">#FF463055</color>
+</resources>

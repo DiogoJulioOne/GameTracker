@@ -1,22 +1,56 @@
-<?xml version='1.0' encoding='utf-8'?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_tela_gametracker" android:fillViewport="true">
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_tela_gametracker"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="vertical" android:padding="28dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:focusableInTouchMode="true"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="24dp"
+        android:paddingBottom="24dp">
 
-        <com.example.gametracker.utils.MarcaGameTrackerView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/marca_app" android:textColor="@color/destaque" android:textSize="34sp" android:textStyle="bold" android:fontFamily="sans-serif-black" android:letterSpacing="-0.035" />
+        <include layout="@layout/cabecalho_autenticacao" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="@string/titulo_login" android:textColor="@color/texto" android:textSize="28sp" android:textStyle="bold" android:fontFamily="sans-serif-medium" />
+        <TextView
+            style="@style/TituloAutenticacao"
+            android:text="Entre na sua conta" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:layout_marginBottom="28dp" android:text="@string/subtitulo_login" android:textColor="@color/texto_secundario" android:textSize="15sp" />
+        <EditText
+            android:id="@+id/etEmail"
+            style="@style/CampoAutenticacao"
+            android:autofillHints="emailAddress"
+            android:hint="E-mail"
+            android:inputType="textEmailAddress" />
 
-        <EditText android:id="@+id/editNomeUsuario" style="@style/CampoTexto" android:hint="@string/email" android:inputType="textEmailAddress" android:autofillHints="emailAddress" />
+        <EditText
+            android:id="@+id/etSenha"
+            style="@style/CampoAutenticacao"
+            android:autofillHints="password"
+            android:hint="Senha"
+            android:inputType="textPassword"
+            android:imeOptions="actionDone" />
 
-        <EditText android:id="@+id/editSenha" style="@style/CampoTexto" android:layout_marginTop="12dp" android:hint="@string/senha" android:inputType="textPassword" android:autofillHints="password" />
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnEntrar"
+            style="@style/BotaoAutenticacao"
+            android:text="Entrar" />
 
-        <TextView android:id="@+id/buttonEsqueciSenha" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical|end" android:text="Esqueci minha senha" android:textColor="@color/destaque" android:textSize="14sp" />
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnCriarConta"
+            style="@style/BotaoAutenticacao"
+            android:background="@drawable/bg_botao_secundario"
+            android:text="Criar conta" />
 
-        <Button android:textColor="@color/black" android:id="@+id/buttonEntrar" style="@style/BotaoPrincipal" android:layout_marginTop="24dp" android:text="@string/entrar" android:textAllCaps="false" android:fontFamily="sans-serif-medium" />
+        <TextView
+            android:id="@+id/tvEsqueciSenha"
+            style="@style/LinkAutenticacao"
+            android:text="Esqueci minha senha" />
 
-        <Button android:textColor="@color/black" android:id="@+id/buttonIrCadastro" style="@style/BotaoPrincipal" android:layout_marginTop="12dp" android:text="@string/ir_para_cadastro" android:textAllCaps="false" android:fontFamily="sans-serif-medium" />
     </LinearLayout>
 </ScrollView>

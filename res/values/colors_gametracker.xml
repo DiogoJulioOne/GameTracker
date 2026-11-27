@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="gt_background">#130D21</color>
+    <color name="gt_input_bg">#2D2040</color>
+    <color name="gt_stroke">#6B3FA0</color>
+    <color name="gt_purple">#C084FC</color>
+    <color name="gt_purple_light">#D9A6FF</color>
+    <color name="gt_purple_dark">#9B4DE0</color>
+    <color name="gt_text_primary">#FFFFFF</color>
+    <color name="gt_text_secondary">#B3A5C9</color>
+    <color name="gt_text_hint">#9A8CB3</color>
+    <color name="gt_text_on_button">#1A0B2E</color>
+    <color name="gt_divider">#3D2466</color>
+    <color name="gt_secondary_button">#32254A</color>
+</resources>

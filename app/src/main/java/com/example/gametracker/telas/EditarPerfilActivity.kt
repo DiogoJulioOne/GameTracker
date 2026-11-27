@@ -9,6 +9,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.PickVisualMediaRequest
@@ -19,6 +20,12 @@ import com.example.gametracker.R
 import com.example.gametracker.dados.FirebaseUsuarioRepository
 import com.example.gametracker.dados.JogoRepository
 import com.example.gametracker.utils.AvatarStorage
+import com.example.gametracker.utils.SeletorVisual
+import com.example.gametracker.utils.FundoPerfil
+import com.example.gametracker.utils.FundosPerfil
+import com.example.gametracker.utils.StatusGamer
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class EditarPerfilActivity : AppCompatActivity() {
@@ -27,6 +34,10 @@ class EditarPerfilActivity : AppCompatActivity() {
     private var uid: String? = null
     private var avatarAtual = "avatar_1"
     private var fotoNova: Uri? = null
+    private var carregamentoAvatar: Job? = null
+    private var fundoAtual = FundoPerfil.PADRAO
+    private var statusAtual: String? = null
+    private var statusNovo: String? = null
     private var emailOriginal = ""
     private lateinit var selecionarFoto: ActivityResultLauncher<PickVisualMediaRequest>
 
@@ -37,39 +48,83 @@ class EditarPerfilActivity : AppCompatActivity() {
         selecionarFoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
             if (uri != null) {
                 fotoNova = uri
-                lifecycleScope.launch {
-                    AvatarStorage.mostrar(this@EditarPerfilActivity,
-                        findViewById(R.id.imagemAvatarPreview), "uri:$uri")
-                }
-                destacarAvatar(null)
+                mostrarAvatar("uri:$uri")
             }
         }
         findViewById<ImageButton>(R.id.buttonCancelarEditar).setOnClickListener { finish() }
-        findViewById<Button>(R.id.buttonCancelarFormulario).setOnClickListener { finish() }
-        findViewById<Button>(R.id.buttonEscolherFoto).setOnClickListener {
-            selecionarFoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        listOf(R.id.imagemAvatarPreview, R.id.alterarAvatar).forEach { id ->
+            findViewById<android.view.View>(id).setOnClickListener { escolherAvatar() }
         }
+        findViewById<TextView>(R.id.alterarFundo).setOnClickListener { escolherFundo() }
         findViewById<Button>(R.id.buttonSalvarEditar).setOnClickListener { salvar() }
+        findViewById<TextView>(R.id.editarStatusTexto).setOnClickListener {
+            StatusGamer.escolher(this, statusNovo ?: statusAtual) { status ->
+                statusNovo = status
+                findViewById<TextView>(R.id.editarStatusTexto).text = status
+            }
+        }
+        carregar()
+    }
 
-        listOf(R.id.avatar1, R.id.avatar2, R.id.avatar3, R.id.avatar4, R.id.avatar5, R.id.avatar6)
-            .forEachIndexed { indice, id ->
-                findViewById<ImageView>(id).setOnClickListener {
-                    fotoNova = null
-                    avatarAtual = "avatar_${indice + 1}"
-                    destacarAvatar(avatarAtual)
-                    lifecycleScope.launch {
-                        AvatarStorage.mostrar(this@EditarPerfilActivity,
-                            findViewById(R.id.imagemAvatarPreview), avatarAtual)
-                    }
+    private fun escolherAvatar() {
+        if (uid == null) return
+        val avatares = (1..6).map { "avatar_$it" }
+        val atual = if (fotoNova == null) avatares.indexOf(avatarAtual) else -1
+        val miniaturas = avatares.mapIndexed { indice, chave ->
+            SeletorVisual.Miniatura(AvatarStorage.recursoPadrao(chave), "Avatar ${indice + 1}")
+        }
+        SeletorVisual.exibir(this, "Escolher avatar", miniaturas, atual, circular = true, abrirGaleria = {
+            selecionarFoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }) { indice ->
+            fotoNova = null
+            avatarAtual = avatares[indice]
+            mostrarAvatar(avatarAtual)
+        }
+    }
+
+    private fun mostrarAvatar(codigo: String) {
+        carregamentoAvatar?.cancel()
+        carregamentoAvatar = lifecycleScope.launch {
+            AvatarStorage.mostrar(this@EditarPerfilActivity, findViewById(R.id.imagemAvatarPreview), codigo)
+        }
+    }
+
+    private fun escolherFundo() {
+        val atual = uid ?: return
+        val fundos = FundoPerfil.entries
+        val miniaturas = fundos.map { SeletorVisual.Miniatura(it.imagem, it.descricao) }
+        SeletorVisual.exibir(this, "Alterar fundo", miniaturas, fundoAtual.ordinal, circular = false) { indice ->
+            val fundo = fundos[indice]
+            if (fundo == fundoAtual) return@exibir
+            val botao = findViewById<TextView>(R.id.alterarFundo)
+            botao.isEnabled = false
+            botao.text = "Salvando fundo…"
+            lifecycleScope.launch {
+                try {
+                    usuarios.salvarFundoPerfil(atual, fundo)
+                    FundosPerfil.guardar(this@EditarPerfilActivity, atual, fundo)
+                    aplicarFundo(fundo)
+                    Toast.makeText(this@EditarPerfilActivity, "Fundo atualizado.", Toast.LENGTH_SHORT).show()
+                } catch (cancelado: CancellationException) {
+                    throw cancelado
+                } catch (_: Exception) {
+                    Toast.makeText(this@EditarPerfilActivity, "Não foi possível salvar o fundo.", Toast.LENGTH_LONG).show()
+                } finally {
+                    botao.text = "Alterar fundo"
+                    botao.isEnabled = true
                 }
             }
-        carregar()
+        }
+    }
+
+    private fun aplicarFundo(fundo: FundoPerfil) {
+        fundoAtual = fundo
+        findViewById<ImageView>(R.id.previewFundoPerfil).setImageResource(fundo.imagem)
     }
 
     private fun carregar() {
         lifecycleScope.launch {
             val atual = usuarios.getCurrentUserUid() ?: run { finish(); return@launch }
-            uid = atual
             try {
                 try { usuarios.sincronizarEmailVerificado() } catch (_: Exception) { }
                 val dados = usuarios.carregarUsuarioAtual(atual) ?: error("Perfil inexistente")
@@ -82,9 +137,13 @@ class EditarPerfilActivity : AppCompatActivity() {
                 val favorito = findViewById<AutoCompleteTextView>(R.id.inputJogoFavorito)
                 favorito.setText(texto("jogoFavorito"))
                 avatarAtual = texto("avatar").ifBlank { "avatar_1" }
-                destacarAvatar(avatarAtual)
-                AvatarStorage.mostrar(this@EditarPerfilActivity,
-                    findViewById(R.id.imagemAvatarPreview), avatarAtual)
+                aplicarFundo(FundoPerfil.porId(dados[FundosPerfil.CAMPO_USUARIO]))
+                uid = atual
+                mostrarAvatar(avatarAtual)
+                statusAtual = usuarios.lerStatusGamer(atual)
+                if (statusNovo == null) {
+                    findViewById<TextView>(R.id.editarStatusTexto).text = statusAtual ?: "Definir status"
+                }
                 try {
                     val titulos = jogos.listar(atual).map { it.titulo }
                     favorito.setAdapter(ArrayAdapter(this@EditarPerfilActivity,
@@ -96,13 +155,6 @@ class EditarPerfilActivity : AppCompatActivity() {
                 finish()
             }
         }
-    }
-
-    private fun destacarAvatar(chave: String?) {
-        listOf(R.id.avatar1, R.id.avatar2, R.id.avatar3, R.id.avatar4, R.id.avatar5, R.id.avatar6)
-            .forEachIndexed { index, id ->
-                findViewById<ImageView>(id).alpha = if (chave == "avatar_${index + 1}") 1f else 0.5f
-            }
     }
 
     private fun salvar() {
@@ -134,6 +186,16 @@ class EditarPerfilActivity : AppCompatActivity() {
                     uid = atual, nome = nome, nickname = nickname,
                     bio = bio, jogoFavorito = favorito, avatar = avatarSalvo
                 )
+                statusNovo?.takeIf { it != statusAtual }?.let { escolha ->
+                    try {
+                        usuarios.salvarStatusGamer(atual, escolha)
+                        statusAtual = escolha
+                    } catch (_: Exception) {
+                        Toast.makeText(this@EditarPerfilActivity,
+                            "Perfil salvo. Não foi possível publicar o status.", Toast.LENGTH_LONG).show()
+                        return@launch
+                    }
+                }
                 Toast.makeText(this@EditarPerfilActivity,
                     if (emailPendente) "Perfil salvo. Confirme o novo email pelo link enviado."
                     else "Perfil salvo com sucesso!", Toast.LENGTH_LONG).show()
@@ -142,6 +204,7 @@ class EditarPerfilActivity : AppCompatActivity() {
                 Toast.makeText(this@EditarPerfilActivity,
                     erro.localizedMessage ?: "Não foi possível salvar. Tente novamente.",
                     Toast.LENGTH_LONG).show()
+            } finally {
                 botao.isEnabled = true
             }
         }

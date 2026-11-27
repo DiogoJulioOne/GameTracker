@@ -1,27 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="fundo">#FF0D0B15</color>
-    <color name="fundo_cartao">#FF241E30</color>
-    <color name="superficie">#FF201B2A</color>
-    <color name="borda">#FF403649</color>
-    <color name="destaque">#FFC491F8</color>
-    <color name="destaque_escuro">#FF8C58CA</color>
-    <color name="botao_lilas">#FFC18BF7</color>
+    <color name="fundo">#FFF8F4FC</color>
+    <color name="fundo_neon">#FFECE2F7</color>
+    <color name="fundo_cartao">#FFFFFFFF</color>
+    <color name="superficie">#FFF6F0FB</color>
+    <color name="card_luz">#FFFFFFFF</color>
+    <color name="borda">#FFD8C7E6</color>
+    <color name="destaque">#FF8441BB</color>
+    <color name="destaque_escuro">#FF67349B</color>
+    <color name="botao_lilas">#FFD9A1FA</color>
     <color name="botao_lilas_text">#FF000000</color>
     <color name="ripple_light">#33FFFFFF</color>
     <color name="ripple_dark">#25000000</color>
-    <color name="acao_excluir">#FFDE6685</color>
-    <color name="acao_excluir_fundo">#FFC18BF7</color>
-    <color name="acao_excluir_escuro">#FFB85A78</color>
-    <color name="status_fundo">#FF362843</color>
-    <color name="texto">#FFF8F1FC</color>
-    <color name="texto_secundario">#FFC1B1CC</color>
+    <color name="acao_excluir">#FFB02B59</color>
+    <color name="acao_excluir_fundo">#FFD9A1FA</color>
+    <color name="acao_excluir_escuro">#FF8E1743</color>
+    <color name="status_fundo">#FFE9D9F4</color>
+    <color name="texto">#FF22142E</color>
+    <color name="texto_secundario">#FF63576E</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="botao_lilas_ativo">#FFD9A7FF</color>
-    <color name="botao_secundario_fundo">#FFB58AE9</color>
-    <color name="nav_roxo_inativo">#FF1B1724</color>
-    <color name="nav_texto_inativo">#FFF0DFF7</color>
-    <color name="nav_fundo">#FF17121F</color>
+    <color name="botao_lilas_ativo">#FFDEA8FF</color>
+    <color name="botao_secundario_fundo">#FFD9B5F0</color>
+    <color name="nav_roxo_inativo">#FFEEE3F7</color>
+    <color name="nav_texto_inativo">#FF574766</color>
+    <color name="nav_fundo">#FFF2EAF8</color>
     <color name="dourado_podio">#FFFFD36A</color>
+    <color name="cor_bolha_recebida">#FFEAE1F2</color>
+    <color name="texto_bolha_recebida">#FF23182E</color>
+    <color name="cor_bolha_enviada">#FFD9A1FA</color>
+    <color name="cor_hora_enviada">#FF42304E</color>
+    <color name="borda_bolha">#FFDCC5ED</color>
+    <color name="gt_green">#FF147F56</color><color name="gt_input">#FFF2E9F8</color><color name="gt_soft">#FFE9DAF3</color>
 </resources>

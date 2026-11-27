@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent"
+    android:layout_height="wrap_content" android:orientation="vertical">
+    <LinearLayout style="@style/BibliotecaCampoBloco">
+        <TextView style="@style/BibliotecaCampoRotulo" android:text="Nome do jogador" android:labelFor="@+id/nomePontuacao" />
+        <EditText android:id="@id/nomePontuacao" style="@style/BibliotecaCampoEntrada" android:inputType="textPersonName" />
+    </LinearLayout>
+    <LinearLayout style="@style/BibliotecaCampoBloco" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView style="@style/BibliotecaCampoRotulo" android:text="Pontos" android:labelFor="@+id/valorPontuacao" />
+            <EditText android:id="@id/valorPontuacao" style="@style/BibliotecaCampoEntrada"
+                android:inputType="number" android:digits="0123456789" android:maxLength="10" />
+        </LinearLayout>
+        <Button android:id="@+id/menosPontuacao" style="@style/BotaoPrincipal" android:layout_width="40dp"
+            android:layout_height="40dp" android:padding="0dp" android:text="−" android:contentDescription="Diminuir um ponto" />
+        <Button android:id="@+id/maisPontuacao" style="@style/BotaoPrincipal" android:layout_width="40dp"
+            android:layout_height="40dp" android:layout_marginStart="6dp" android:padding="0dp" android:text="+" android:contentDescription="Somar um ponto" />
+    </LinearLayout>
+</LinearLayout>

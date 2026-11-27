@@ -2,6 +2,8 @@ package com.example.gametracker.dados
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Source
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.tasks.await
 import java.util.Locale
 
@@ -55,12 +57,26 @@ class FirebaseUsuarioRepository {
             try { usuario.delete().await() } catch (_: Exception) { }
             throw erro
         }
+        // Recursos opcionais não impedem o cadastro em instalações com regras anteriores.
+        publico.update("criadoEm", com.google.firebase.firestore.FieldValue.serverTimestamp())
         return uid
     }
 
     suspend fun fazerLogin(email: String, senha: String): String {
         val conta = auth.signInWithEmailAndPassword(email.trim(), senha).await()
         return conta.user?.uid ?: error("Não foi possível entrar.")
+    }
+
+    suspend fun lerAvatarEmCache(uid: String): String? {
+        require(auth.currentUser?.uid == uid) { "Sessão inválida." }
+        return try {
+            val perfil = firestore.collection("usuarios").document(uid).get(Source.CACHE).await()
+            if (perfil.exists()) perfil.getString("avatar").orEmpty() else null
+        } catch (cancelado: CancellationException) {
+            throw cancelado
+        } catch (_: Exception) {
+            null
+        }
     }
 
     suspend fun carregarUsuarioAtual(uid: String): Map<String, Any?>? {
@@ -101,6 +117,12 @@ class FirebaseUsuarioRepository {
         if (!novoEmail.equals(usuario.email, ignoreCase = true)) {
             usuario.verifyBeforeUpdateEmail(novoEmail.trim()).await()
         }
+    }
+
+    suspend fun salvarFundoPerfil(uid: String, fundo: com.example.gametracker.utils.FundoPerfil) {
+        require(auth.currentUser?.uid == uid) { "Sessão inválida." }
+        firestore.collection("usuarios").document(uid)
+            .update(com.example.gametracker.utils.FundosPerfil.CAMPO_USUARIO, fundo.id).await()
     }
 
     suspend fun salvarPerfil(
@@ -166,6 +188,21 @@ class FirebaseUsuarioRepository {
         if (busca.isBlank()) return false
         val doc = firestore.collection("nicknames").document(busca).get().await()
         return doc.exists() && doc.getString("uid") != uidIgnorado
+    }
+
+    suspend fun lerStatusGamer(uid: String): String? {
+        return try {
+            firestore.collection("perfisPublicos").document(uid).get().await().getString("statusGamer")
+        } catch (cancelado: kotlinx.coroutines.CancellationException) {
+            throw cancelado
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    suspend fun salvarStatusGamer(uid: String, status: String) {
+        require(auth.currentUser?.uid == uid) { "Sessão inválida." }
+        firestore.collection("perfisPublicos").document(uid).update("statusGamer", status).await()
     }
 
     fun getCurrentUserUid(): String? = auth.currentUser?.uid

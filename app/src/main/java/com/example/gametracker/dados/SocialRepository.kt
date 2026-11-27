@@ -17,12 +17,14 @@ class SocialRepository {
 
     data class Jogador(val id: String, val nome: String, val nickname: String,
         val bio: String, val jogoFavorito: String, val avatar: String,
-        val jogosPublicos: List<String> = emptyList())
+        val jogosPublicos: List<String> = emptyList(), val status: String = "",
+        val criadoEm: Long = 0L, val totalJogosPublicos: Int = jogosPublicos.size)
     data class Amizade(val id: String, val participantes: List<String>, val criadoEm: Long = 0L)
-    data class Mensagem(val id: String, val autorId: String, val texto: String, val timestamp: Long)
+    data class Mensagem(val id: String, val autorId: String, val texto: String, val timestamp: Long,
+        val foto: com.google.firebase.firestore.Blob? = null)
     data class Grupo(val id: String, val nome: String, val descricao: String,
         val jogo: String, val publico: Boolean, val criadorId: String,
-        val imagem: String = "")
+        val imagem: String = "", val membros: Int = 0)
 
     private fun publicos() = db.collection("perfisPublicos")
     private fun amizades() = db.collection("amizades")
@@ -40,6 +42,15 @@ class SocialRepository {
             .map(::nomeComparavel).filter { it.isNotBlank() }.toSet()
         val avaliados = db.collection("usuarios").document(eu).collection("curtidas")
             .get().await().documents.map { it.id }.toSet()
+        val pedidosEnviados = runCatching {
+            db.collection("pedidosAmizade").whereEqualTo("remetenteId", eu)
+                .get().await().documents.mapNotNull { it.getString("destinatarioId") }.toSet()
+        }.getOrDefault(emptySet())
+        val amigosConfirmados = runCatching {
+            amizades().whereArrayContains("participantes", eu).get().await().documents
+                .flatMap { (it.get("participantes") as? List<*>)?.filterIsInstance<String>().orEmpty() }
+                .toSet()
+        }.getOrDefault(emptySet())
         val encontrados = mutableListOf<Jogador>()
         var ultimo: com.google.firebase.firestore.DocumentSnapshot? = null
         // No máximo 120 perfis por atualização; traz até 30 candidatos não avaliados.
@@ -50,7 +61,7 @@ class SocialRepository {
             if (documentos.isEmpty()) return encontrados.sortedByDescending { it.jogosPublicos.size }
             ultimo = documentos.last()
             documentos.forEach { d ->
-                if (d.id == eu || d.id in avaliados) return@forEach
+                if (d.id == eu || d.id in avaliados || d.id in pedidosEnviados || d.id in amigosConfirmados) return@forEach
                 val m = d.data.orEmpty()
                 encontrados.add(Jogador(
                     d.id,
@@ -61,7 +72,9 @@ class SocialRepository {
                     m["avatar"] as? String ?: "avatar_1",
                     (m["jogosPublicos"] as? List<*>)?.filterIsInstance<String>()
                         ?.distinctBy(::nomeComparavel)
-                        ?.filter { nomeComparavel(it) in meusJogos }.orEmpty()
+                        ?.filter { nomeComparavel(it) in meusJogos }.orEmpty(),
+                    d.getString("statusGamer").orEmpty(), d.getTimestamp("criadoEm")?.toDate()?.time ?: 0L,
+                    (m["jogosPublicos"] as? List<*>)?.filterIsInstance<String>()?.distinctBy(::nomeComparavel)?.size ?: 0
                 ))
                 if (encontrados.size >= 30) return encontrados.sortedByDescending { it.jogosPublicos.size }
             }
@@ -113,7 +126,8 @@ class SocialRepository {
         return Jogador(id, d.getString("nome") ?: "Jogador", d.getString("nickname") ?: "",
             d.getString("bio") ?: "", d.getString("jogoFavorito") ?: "",
             d.getString("avatar") ?: "avatar_1",
-            (d.get("jogosPublicos") as? List<*>)?.filterIsInstance<String>().orEmpty())
+            (d.get("jogosPublicos") as? List<*>)?.filterIsInstance<String>().orEmpty(),
+            d.getString("statusGamer").orEmpty(), d.getTimestamp("criadoEm")?.toDate()?.time ?: 0L)
     }
 
     /** Apenas informações públicas; jamais lista os jogos privados de outra conta. */
@@ -147,10 +161,45 @@ class SocialRepository {
             .addSnapshotListener { snap, erro ->
                 if (erro != null) aoAtualizar(emptyList(), erro)
                 else aoAtualizar(snap?.documents.orEmpty().map { d ->
-                    Mensagem(d.id, d.getString("autorId") ?: "", d.getString("texto") ?: "",
-                        d.getTimestamp("criadoEm")?.toDate()?.time ?: 0L)
+                    mensagem(d)
                 }, null)
             }
+
+    private fun mensagem(d: com.google.firebase.firestore.DocumentSnapshot) = Mensagem(
+        d.id, d.getString("autorId").orEmpty(), d.getString("texto").orEmpty(),
+        d.getTimestamp("criadoEm")?.toDate()?.time ?: 0L,
+        d.get("foto") as? com.google.firebase.firestore.Blob
+    )
+
+    suspend fun enviarFoto(amizadeId: String?, grupoId: String?, canalId: String?, jpeg: ByteArray) {
+        require(jpeg.size in 1..LIMITE_FOTO)
+        val conversa = when {
+            grupoId != null && canalId != null -> grupos().document(grupoId).collection("canais").document(canalId)
+            grupoId != null -> grupos().document(grupoId)
+            else -> amizades().document(requireNotNull(amizadeId))
+        }
+        conversa.collection("mensagens").add(mapOf(
+            "autorId" to uid, "texto" to "Foto", "criadoEm" to FieldValue.serverTimestamp(),
+            "foto" to com.google.firebase.firestore.Blob.fromBytes(jpeg)
+        )).await()
+    }
+
+    private fun meuBloqueio(amizadeId: String) =
+        amizades().document(amizadeId).collection("bloqueios").document(uid)
+
+    suspend fun contatoDaConversa(amizadeId: String): Jogador? {
+        val membros = amizades().document(amizadeId).get().await().get("participantes") as? List<*>
+        val outro = membros?.filterIsInstance<String>()?.firstOrNull { it != uid } ?: return null
+        return perfilPublico(outro)
+    }
+
+    suspend fun estaBloqueado(amizadeId: String): Boolean = meuBloqueio(amizadeId).get().await().exists()
+
+    suspend fun definirBloqueio(amizadeId: String, bloquear: Boolean) {
+        val ref = meuBloqueio(amizadeId)
+        if (bloquear) ref.set(mapOf("criadoEm" to FieldValue.serverTimestamp())).await()
+        else ref.delete().await()
+    }
 
     suspend fun enviar(amizadeId: String, texto: String) {
         val t = texto.trim()
@@ -182,6 +231,7 @@ class SocialRepository {
 
     // Grupos: cargos e permissões são armazenados no grupo, nunca só na interface.
     companion object {
+        const val LIMITE_FOTO = 80 * 1024
         val CARGOS = listOf("administrador", "moderador", "membro")
         val ACOES = linkedMapOf(
             "criarCanais" to "Criar canais",
@@ -196,7 +246,7 @@ class SocialRepository {
             "gerenciarCanais" to listOf("administrador"),
             "convidar" to listOf("administrador"),
             "removerMembros" to listOf("administrador"),
-            "organizarPartidas" to listOf("administrador", "moderador", "membro"),
+            "organizarPartidas" to emptyList(),
             "excluirMensagens" to listOf("administrador", "moderador")
         )
     }
@@ -225,9 +275,18 @@ class SocialRepository {
     fun cargoDoUsuario(g: DetalhesGrupo, usuario: String = uid): String =
         if (usuario == g.criadorId) "dono" else g.cargos[usuario] ?: "membro"
 
-    fun pode(g: DetalhesGrupo, acao: String): Boolean =
-        uid in g.membros && (cargoDoUsuario(g) == "dono" ||
-            cargoDoUsuario(g) in (g.permissoes[acao] ?: PERMISSOES_INICIAIS[acao]).orEmpty())
+    fun pode(g: DetalhesGrupo, acao: String): Boolean {
+        if (uid !in g.membros) return false
+        if (cargoDoUsuario(g) == "dono") return true
+        if (acao == "organizarPartidas") {
+            val cargo = cargoDoUsuario(g)
+            // Valores legados incluíam "membro"; não herdar essa autorização antiga.
+            val permitidos = g.permissoes[acao].orEmpty()
+            return cargo in listOf("administrador", "moderador") &&
+                "membro" !in permitidos && cargo in permitidos
+        }
+        return cargoDoUsuario(g) in (g.permissoes[acao] ?: PERMISSOES_INICIAIS[acao]).orEmpty()
+    }
 
     suspend fun atualizarImagem(grupoId: String, codigo: String) {
         require(detalhesGrupo(grupoId).criadorId == uid)
@@ -260,9 +319,13 @@ class SocialRepository {
 
     suspend fun mudarPermissao(grupoId: String, acao: String, cargo: String, permitida: Boolean) {
         require(acao in ACOES && cargo in CARGOS)
+        require(acao != "organizarPartidas" || cargo != "membro") {
+            "Membros comuns não podem organizar partidas."
+        }
         val g = detalhesGrupo(grupoId)
         require(g.criadorId == uid)
         val atual = (g.permissoes[acao] ?: PERMISSOES_INICIAIS[acao]).orEmpty().toMutableSet()
+        if (acao == "organizarPartidas") atual.remove("membro")
         if (permitida) atual.add(cargo) else atual.remove(cargo)
         grupos().document(grupoId).update("permissoes.$acao", atual.toList()).await()
     }
@@ -395,8 +458,7 @@ class SocialRepository {
             .addSnapshotListener { snap, erro ->
                 if (erro != null) cb(emptyList(), erro)
                 else cb(snap?.documents.orEmpty().map { d ->
-                    Mensagem(d.id, d.getString("autorId") ?: "", d.getString("texto") ?: "",
-                        d.getTimestamp("criadoEm")?.toDate()?.time ?: 0L)
+                    mensagem(d)
                 }, null)
             }
 
@@ -415,7 +477,9 @@ class SocialRepository {
 
     private fun grupos() = db.collection("grupos")
     suspend fun criarGrupo(nome: String, descricao: String, jogo: String, publico: Boolean): String {
-        require(nome.trim().length in 3..50)
+        require(nome.trim().length in 3..50) {
+            "O nome do grupo deve ter entre 3 e 50 caracteres."
+        }
         val ref = grupos().document()
         ref.set(mapOf("nome" to nome.trim(), "descricao" to descricao.trim(),
             "jogo" to jogo.trim(), "publico" to publico, "criadorId" to uid,
@@ -427,7 +491,8 @@ class SocialRepository {
     private fun comoGrupo(d: com.google.firebase.firestore.DocumentSnapshot) = Grupo(
         d.id, d.getString("nome") ?: "Grupo", d.getString("descricao") ?: "",
         d.getString("jogo") ?: "", d.getBoolean("publico") ?: false,
-        d.getString("criadorId") ?: "", d.getString("imagem") ?: "")
+        d.getString("criadorId") ?: "", d.getString("imagem") ?: "",
+        (d.get("membros") as? List<*>)?.size ?: 0)
 
     suspend fun listarGrupos(): List<Grupo> {
         val publicos = grupos().whereEqualTo("publico", true).limit(50).get().await().documents
@@ -489,11 +554,11 @@ class SocialRepository {
         doc.delete().await()
     }
 
-    suspend fun organizarPartida(grupoId: String, jogo: String, horario: String, vagas: Int) {
+    suspend fun organizarPartida(grupoId: String, jogo: String, horario: String, vagas: Int, descricao: String = "") {
         require(jogo.trim().isNotBlank() && horario.trim().isNotBlank() && vagas in 1..30)
         require(pode(detalhesGrupo(grupoId), "organizarPartidas"))
         grupos().document(grupoId).collection("partidas").add(mapOf(
-            "jogo" to jogo.trim(), "horario" to horario.trim(), "vagas" to vagas,
+            "jogo" to jogo.trim(), "horario" to horario.trim(), "vagas" to vagas, "descricao" to descricao.trim(),
             "organizadorId" to uid, "confirmados" to listOf(uid),
             "criadoEm" to FieldValue.serverTimestamp()
         )).await()
@@ -520,27 +585,36 @@ class SocialRepository {
             .addSnapshotListener { snap, erro ->
                 if (erro != null) cb(emptyList(), erro)
                 else cb(snap?.documents.orEmpty().map { d ->
-                    Mensagem(d.id, d.getString("autorId") ?: "", d.getString("texto") ?: "",
-                        d.getTimestamp("criadoEm")?.toDate()?.time ?: 0L)
+                    mensagem(d)
                 }, null)
             }
 
 
 
-    suspend fun solicitarAmizade(outroId: String) {
+    /** Retorna true se criou o pedido e false se ele já estava registrado. */
+    suspend fun solicitarAmizade(outroId: String): Boolean {
         val eu = uid
         require(outroId.isNotBlank() && outroId != eu)
-
-        db.collection("pedidosAmizade")
-            .document("${eu}_$outroId")
-            .set(
-                mapOf(
-                    "remetenteId" to eu,
-                    "destinatarioId" to outroId,
-                    "status" to "pendente",
-                    "criadoEm" to FieldValue.serverTimestamp()
-                )
-            ).await()
+        val colecao = db.collection("pedidosAmizade")
+        val pedido = colecao.document("${eu}_$outroId")
+        // As regras atuais negam GET de documento inexistente; consultar a lista própria
+        // permite distinguir pedido novo de pedido pendente/aceito/recusado.
+        suspend fun jaEnviado(): Boolean = colecao.whereEqualTo("remetenteId", eu)
+            .get().await().documents.any { it.id == pedido.id }
+        if (jaEnviado()) return false
+        try {
+            pedido.set(mapOf(
+                "remetenteId" to eu,
+                "destinatarioId" to outroId,
+                "status" to "pendente",
+                "criadoEm" to FieldValue.serverTimestamp()
+            )).await()
+            return true
+        } catch (erro: Exception) {
+            // Se outro dispositivo já enviou neste intervalo, não duplicar nem travar o card.
+            if (runCatching { jaEnviado() }.getOrDefault(false)) return false
+            throw erro
+        }
     }
 
 
@@ -567,4 +641,3 @@ class SocialRepository {
         )).await()
     }
 }
-

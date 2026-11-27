@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/cartaoGrupo" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:background="@drawable/grupo_fundo_arte" android:clipToOutline="true" android:clickable="true" android:focusable="true">
+    <ImageView android:id="@+id/arteGrupo" android:layout_width="match_parent" android:layout_height="83dp"
+        android:layout_margin="1dp" android:scaleType="centerCrop" android:importantForAccessibility="no"/>
+    <View android:layout_width="match_parent" android:layout_height="84dp" android:background="@drawable/grupo_degrade"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="108dp"
+        android:orientation="vertical" android:gravity="bottom" android:paddingHorizontal="10dp" android:paddingTop="25dp" android:paddingBottom="8dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <ImageView android:id="@+id/imagemGrupo" android:layout_width="45dp" android:layout_height="45dp"
+                android:src="@drawable/grupo_emblema" android:scaleType="centerCrop" android:background="@drawable/bg_circle"
+                android:clipToOutline="true" android:importantForAccessibility="no"/>
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:layout_marginStart="9dp" android:orientation="vertical">
+                <TextView android:id="@+id/textoNomeGrupo" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textColor="@color/white" android:textStyle="bold" android:textSize="15sp"
+                    android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/textoDescricaoGrupo" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:maxWidth="215dp" android:textColor="#EEE1F5" android:textSize="11sp" android:maxLines="2" android:ellipsize="end"/>
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <TextView android:id="@+id/textoChipPrivacidade" style="@style/GrupoChip"/>
+            <TextView android:id="@+id/textoChipMembros" style="@style/GrupoChip" android:layout_marginStart="4dp"/>
+            <TextView android:id="@+id/textoChipJogo" style="@style/GrupoChip" android:layout_marginStart="4dp"
+                android:layout_width="0dp" android:layout_weight="1" android:background="@null"/>
+            <TextView android:id="@+id/botaoEntrarGrupo" android:layout_width="wrap_content" android:layout_height="31dp"
+                android:minWidth="73dp" android:layout_marginStart="4dp" android:gravity="center" android:paddingHorizontal="9dp"
+                android:background="@drawable/bg_botao_lilas_pill" android:textColor="@color/black" android:textStyle="bold"
+                android:textSize="13sp" android:clickable="true" android:focusable="true"/>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

@@ -1,75 +1,256 @@
-<?xml version='1.0' encoding='utf-8'?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_tela_gametracker" android:fillViewport="true">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
-
-        
-        <include layout="@layout/gt_brand_header" /><ImageButton android:id="@+id/buttonCancelarEditar" android:layout_width="40dp" android:layout_height="40dp" android:background="@android:color/transparent" android:src="@drawable/ic_voltar" android:contentDescription="@string/voltar" app:tint="@color/texto_secundario" />
-
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Editar perfil" android:textColor="@color/texto" android:textSize="20sp" android:textStyle="bold" />
-
-        
-        <ImageView android:id="@+id/imagemAvatarPreview" android:layout_width="120dp" android:layout_height="120dp" android:layout_gravity="center_horizontal" android:layout_marginTop="12dp" android:background="@drawable/bg_circle" android:clipToOutline="true" android:scaleType="centerCrop" android:src="@drawable/avatar_real_1" />
-
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Escolha um avatar" android:textColor="@color/texto_secundario" />
-
-        
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center" android:orientation="vertical">
-
-            
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="horizontal">
-
-                <ImageView android:id="@+id/avatar1" android:layout_width="64dp" android:layout_height="64dp" android:layout_margin="6dp" android:background="@drawable/bg_circle" android:clipToOutline="true" android:scaleType="centerCrop" android:src="@drawable/avatar_real_1" />
-
-                <ImageView android:id="@+id/avatar2" android:layout_width="64dp" android:layout_height="64dp" android:layout_margin="6dp" android:background="@drawable/bg_circle" android:clipToOutline="true" android:scaleType="centerCrop" android:src="@drawable/avatar_real_2" />
-
-                <ImageView android:id="@+id/avatar3" android:layout_width="64dp" android:layout_height="64dp" android:layout_margin="6dp" android:background="@drawable/bg_circle" android:clipToOutline="true" android:scaleType="centerCrop" android:src="@drawable/avatar_real_3" />
-
-            </LinearLayout>
-
-            
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="horizontal">
-
-                <ImageView android:id="@+id/avatar4" android:layout_width="64dp" android:layout_height="64dp" android:layout_margin="6dp" android:background="@drawable/bg_circle" android:clipToOutline="true" android:scaleType="centerCrop" android:src="@drawable/avatar_real_4" />
-
-                <ImageView android:id="@+id/avatar5" android:layout_width="64dp" android:layout_height="64dp" android:layout_margin="6dp" android:background="@drawable/bg_circle" android:clipToOutline="true" android:scaleType="centerCrop" android:src="@drawable/avatar_real_5" />
-
-                <ImageView android:id="@+id/avatar6" android:layout_width="64dp" android:layout_height="64dp" android:layout_margin="6dp" android:background="@drawable/bg_circle" android:clipToOutline="true" android:scaleType="centerCrop" android:src="@drawable/avatar_real_6" />
-
-            </LinearLayout>
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="@drawable/bg_tela_gametracker"
+        android:fitsSystemWindows="true"
+        android:fillViewport="true"
+        android:scrollbars="none">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="22dp"
+        android:focusableInTouchMode="true">
+        <include layout="@layout/gt_brand_header" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical" android:layout_marginTop="10dp">
+            <ImageButton android:layout_width="44dp" android:layout_height="46dp"
+        android:id="@+id/buttonCancelarEditar"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:padding="12dp"
+        android:src="@drawable/ic_voltar"
+        android:tint="@color/texto"
+        android:contentDescription="Voltar" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:text="Editar perfil"
+        android:textColor="@color/texto"
+        android:textSize="21sp"
+        android:textStyle="bold" />
         </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingStart="5dp" android:layout_marginBottom="18dp"
+        android:text="Atualize seu perfil público."
+        android:textColor="@color/texto_secundario"
+        android:textSize="13sp" />
+        <FrameLayout android:layout_width="94dp" android:layout_height="94dp" android:layout_gravity="center_horizontal"
+        android:padding="3dp"
+        android:background="@drawable/bg_avatar_ring">
+            <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
+        android:id="@+id/imagemAvatarPreview"
+        android:background="@drawable/bg_circle"
+        android:scaleType="centerCrop"
+        android:clipToOutline="true"
+        android:contentDescription="Alterar avatar" />
+        </FrameLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="38dp" android:layout_marginBottom="7dp"
+        android:id="@+id/alterarAvatar"
+        android:gravity="center"
+        android:text="Alterar avatar"
+        android:textColor="@color/destaque"
+        android:textSize="13sp"
+        android:clickable="true"
+        android:focusable="true" />
 
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center" android:layout_marginTop="6dp">
-
-            <Button android:textColor="@color/black" android:id="@+id/buttonEscolherFoto" style="@style/BotaoSecundario" android:layout_width="wrap_content" android:layout_height="44dp" android:text="🖼  Escolher foto da galeria" android:textAllCaps="false" android:fontFamily="sans-serif-medium" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_item_perfil"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp">
+            <ImageView
+                android:id="@+id/previewFundoPerfil"
+                android:layout_width="64dp"
+                android:layout_height="32dp"
+                android:background="@drawable/bg_banner_clip"
+                android:clipToOutline="true"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop"
+                android:src="@drawable/gt_banner_perfil" />
+            <TextView
+                android:id="@+id/alterarFundo"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="10dp"
+                android:drawableEnd="@drawable/ic_gt_chevron_right"
+                android:drawableTint="@color/destaque"
+                android:text="Alterar fundo"
+                android:textColor="@color/destaque"
+                android:textSize="14sp" />
         </LinearLayout>
-
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="Nome" android:textColor="@color/texto_secundario" />
-
-        <EditText android:id="@+id/inputNome" style="@style/CampoTexto" android:layout_width="match_parent" android:layout_height="44dp" />
-
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Nickname" android:textColor="@color/texto_secundario" />
-
-        <EditText android:id="@+id/inputNickname" style="@style/CampoTexto" android:layout_width="match_parent" android:layout_height="44dp" />
-
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="E-mail" android:textColor="@color/texto_secundario" />
-
-        <EditText android:id="@+id/inputEmail" style="@style/CampoTexto" android:inputType="textEmailAddress" android:layout_width="match_parent" android:layout_height="44dp" />
-
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Bio (max 150)" android:textColor="@color/texto_secundario" />
-
-        <EditText android:id="@+id/inputBio" style="@style/CampoTexto" android:layout_width="match_parent" android:layout_height="100dp" android:gravity="top" android:maxLines="6" android:inputType="textMultiLine" />
-
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Jogo favorito" android:textColor="@color/texto_secundario" />
-
-        <AutoCompleteTextView android:id="@+id/inputJogoFavorito" style="@style/CampoTexto" android:layout_width="match_parent" android:layout_height="44dp" />
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="18dp">
-
-            <Button android:textColor="@color/black" android:id="@+id/buttonSalvarEditar" style="@style/BotaoPrincipal" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:text="@string/salvar" android:textAllCaps="false" android:fontFamily="sans-serif-medium" />
-
-            <Button android:textColor="@color/black" android:id="@+id/buttonCancelarFormulario" style="@style/BotaoSecundario" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:text="@string/cancelar" android:layout_marginStart="8dp" android:textAllCaps="false" android:fontFamily="sans-serif-medium" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_vertical"
+        android:minHeight="52dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp" android:layout_marginBottom="7dp"
+        android:background="@drawable/bg_campo">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Nome"
+        android:labelFor="@+id/inputNome"
+        android:textColor="@color/texto_secundario"
+        android:textSize="11sp" />
+            <EditText android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:id="@id/inputNome"
+        android:textSize="15sp"
+        android:textColor="@color/texto"
+        android:textColorHint="@color/texto_secundario"
+        android:padding="0dp"
+        android:background="@null"
+        android:minHeight="27dp"
+        android:inputType="textPersonName"
+        android:imeOptions="actionNext"
+        android:singleLine="true" />
         </LinearLayout>
-
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_vertical"
+        android:minHeight="52dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp" android:layout_marginBottom="7dp"
+        android:background="@drawable/bg_campo">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Nickname"
+        android:labelFor="@+id/inputNickname"
+        android:textColor="@color/texto_secundario"
+        android:textSize="11sp" />
+            <EditText android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:id="@id/inputNickname"
+        android:textSize="15sp"
+        android:textColor="@color/texto"
+        android:textColorHint="@color/texto_secundario"
+        android:padding="0dp"
+        android:background="@null"
+        android:minHeight="27dp"
+        android:inputType="text"
+        android:imeOptions="actionNext"
+        android:singleLine="true" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_vertical"
+        android:minHeight="52dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp" android:layout_marginBottom="7dp"
+        android:background="@drawable/bg_campo">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="E-mail da conta"
+        android:labelFor="@+id/inputEmail"
+        android:textColor="@color/texto_secundario"
+        android:textSize="11sp" />
+            <EditText android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:id="@id/inputEmail"
+        android:textSize="15sp"
+        android:textColor="@color/texto"
+        android:textColorHint="@color/texto_secundario"
+        android:padding="0dp"
+        android:background="@null"
+        android:minHeight="27dp"
+        android:inputType="textEmailAddress"
+        android:imeOptions="actionNext"
+        android:singleLine="true" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_vertical"
+        android:minHeight="52dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp" android:layout_marginBottom="7dp"
+        android:background="@drawable/bg_campo">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Biografia"
+        android:labelFor="@+id/inputBio"
+        android:textColor="@color/texto_secundario"
+        android:textSize="11sp" />
+            <EditText android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:id="@id/inputBio"
+        android:textSize="15sp"
+        android:textColor="@color/texto"
+        android:textColorHint="@color/texto_secundario"
+        android:padding="0dp"
+        android:background="@null"
+        android:minHeight="27dp"
+        android:inputType="textCapSentences|textMultiLine"
+        android:imeOptions="actionNext"
+        android:singleLine="false"
+        android:maxLines="4" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_vertical"
+        android:minHeight="52dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp" android:layout_marginBottom="7dp"
+        android:background="@drawable/bg_campo">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Jogo favorito"
+        android:labelFor="@+id/inputJogoFavorito"
+        android:textColor="@color/texto_secundario"
+        android:textSize="11sp" />
+            <AutoCompleteTextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:id="@id/inputJogoFavorito"
+        android:textSize="15sp"
+        android:textColor="@color/texto"
+        android:textColorHint="@color/texto_secundario"
+        android:padding="0dp"
+        android:background="@null"
+        android:minHeight="27dp"
+        android:inputType="text"
+        android:imeOptions="actionNext"
+        android:singleLine="true" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_vertical"
+        android:minHeight="52dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp" android:layout_marginBottom="7dp"
+        android:background="@drawable/bg_campo">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Status"
+        android:labelFor="@+id/editarStatusTexto"
+        android:textColor="@color/texto_secundario"
+        android:textSize="11sp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:id="@id/editarStatusTexto"
+        android:textSize="15sp"
+        android:textColor="@color/texto"
+        android:textColorHint="@color/texto_secundario"
+        android:padding="0dp"
+        android:background="@null"
+        android:minHeight="27dp"
+        android:text="Definir status"
+        android:clickable="true"
+        android:focusable="true" />
+        </LinearLayout>
+        <Space android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+        <androidx.appcompat.widget.AppCompatButton android:layout_width="match_parent" android:layout_height="48dp"
+        android:id="@+id/buttonSalvarEditar"
+        android:text="Salvar alterações" android:layout_marginTop="10dp"
+        android:textAllCaps="false"
+        android:textColor="@color/black"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:background="@drawable/bg_botao_lilas"
+        android:backgroundTint="@null"
+        android:stateListAnimator="@null" />
     </LinearLayout>
 </ScrollView>

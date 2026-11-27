@@ -3,6 +3,9 @@ package com.example.gametracker.telas
 import android.content.Intent
 import android.os.Bundle
 import android.widget.LinearLayout
+import android.widget.ImageView
+import android.view.Gravity
+import com.example.gametracker.utils.AvatarStorage
 import android.widget.ScrollView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
@@ -16,12 +19,15 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import android.widget.Toast
+import android.widget.TextView
+import android.view.View
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FieldValue
 import kotlinx.coroutines.tasks.await
 
 /** Central de atividades enquanto o aplicativo está aberto; não envia push com o app fechado. */
 class NotificacoesActivity : AppCompatActivity() {
+    private val preferencias by lazy { com.example.gametracker.utils.PreferenciasConversa(this) }
     private val social = SocialRepository()
     private lateinit var lista: LinearLayout
     private var ouvinteAmigos: ListenerRegistration? = null
@@ -41,18 +47,17 @@ class NotificacoesActivity : AppCompatActivity() {
     )
 
     private var pedidosPendentes = emptyList<PedidoAmizade>()
+    private val perfisPedidos = mutableMapOf<String, SocialRepository.Jogador?>()
+    private val buscasPedidos = mutableSetOf<String>()
+    private val pedidosEmResposta = mutableSetOf<String>()
 
     private data class Item(val titulo: String, val descricao: String, val instante: Long, val abrir: () -> Unit)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val scroll = ScrollView(this).apply { setBackgroundColor(getColor(R.color.fundo)) }
-        lista = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(16), dp(18), dp(28))
-        }
-        scroll.addView(lista)
-        VisualGameTracker.envolver(this, scroll)
+        setContentView(R.layout.activity_atividades)
+        lista = findViewById(R.id.listaAtividades)
+        findViewById<View>(R.id.buttonVoltarAtividades).setOnClickListener { finish() }
         mostrar()
     }
 
@@ -87,7 +92,9 @@ class NotificacoesActivity : AppCompatActivity() {
                     ouvintesMensagens[amizade.id] = social.acompanharUltimaMensagem(amizade.id) { msg ->
                         if (token != versao) return@acompanharUltimaMensagem
                         atividades.remove("mensagem:${amizade.id}")
-                        if (msg != null && msg.autorId != social.uid) lifecycleScope.launch {
+                        if (msg != null && msg.autorId != social.uid &&
+                            preferencias.silenciadoAte(amizade.id) <= System.currentTimeMillis() &&
+                            (msg.timestamp == 0L || msg.timestamp > preferencias.ocultoAte(amizade.id))) lifecycleScope.launch {
                             val visto = try { social.mensagemVista(amizade.id) } catch (_: Exception) { null }
                             if (token != versao) return@launch
                             if (msg.id != visto) atividades["mensagem:${amizade.id}"] = Item(
@@ -156,6 +163,7 @@ class NotificacoesActivity : AppCompatActivity() {
         pedido: PedidoAmizade,
         aceitar: Boolean
     ) {
+        if (!pedidosEmResposta.add(pedido.id)) return
         lifecycleScope.launch {
             try {
                 val refPedido = db.collection("pedidosAmizade")
@@ -207,138 +215,86 @@ class NotificacoesActivity : AppCompatActivity() {
                     "Erro: ${e.localizedMessage}",
                     Toast.LENGTH_LONG
                 ).show()
+            } finally {
+                pedidosEmResposta.remove(pedido.id)
             }
         }
     }
 
 
+    private fun buscarPerfilPedido(uid: String) {
+        if (uid in perfisPedidos || !buscasPedidos.add(uid)) return
+        val token = versao
+        lifecycleScope.launch {
+            val perfil = runCatching { social.perfilPublico(uid) }.getOrNull()
+            buscasPedidos.remove(uid)
+            if (token == versao && !isFinishing) {
+                perfisPedidos[uid] = perfil
+                mostrar()
+            }
+        }
+    }
+
     private fun mostrar() {
         if (!::lista.isInitialized) return
-
         lista.removeAllViews()
 
-        lista.addView(UI.botao(this, "← Voltar") {
-            finish()
-        })
-
-        lista.addView(UI.texto(this, "Atividades", 26f))
-
-        lista.addView(
-            UI.texto(
-                this,
-                "Pedidos de amizade, grupos e mensagens recentes.",
-                13f,
-                true
-            )
-        )
-
-        // Pedidos de amizade recebidos
-        if (pedidosPendentes.isNotEmpty()) {
-            lista.addView(
-                UI.texto(this, "Pedidos de amizade", 20f)
-            )
-
-            pedidosPendentes.forEach { pedido ->
-                val card = UI.painel(
-                    this,
-                    "Nova solicitação de amizade"
-                )
-
-                card.addView(
-                    UI.texto(
-                        this,
-                        "Um jogador quer adicionar você como amigo.",
-                        14f,
-                        true
-                    )
-                )
-
-                card.addView(
-                    UI.botao(this, "Ver perfil") {
-                        startActivity(
-                            Intent(
-                                this,
-                                PerfilPublicoActivity::class.java
-                            ).putExtra(
-                                PerfilPublicoActivity.EXTRA_UID,
-                                pedido.remetenteId
-                            )
-                        )
-                    }
-                )
-
-                card.addView(
-                    UI.botao(this, "Aceitar amizade") {
-                        responderPedido(pedido, true)
-                    }
-                )
-
-                card.addView(
-                    UI.botao(this, "Recusar pedido") {
-                        responderPedido(pedido, false)
-                    }
-                )
-
-                lista.addView(
-                    card,
-                    LinearLayout.LayoutParams(-1, -2).apply {
-                        topMargin = dp(12)
-                    }
-                )
+        // Pedidos de amizade pendentes
+        pedidosPendentes.forEach { pedido ->
+            buscarPerfilPedido(pedido.remetenteId)
+            val perfil = perfisPedidos[pedido.remetenteId]
+            val card = layoutInflater.inflate(R.layout.item_pedido_amizade, lista, false)
+            val avatar = card.findViewById<ImageView>(R.id.avatarPedido)
+            card.findViewById<TextView>(R.id.nomePedido).text = perfil?.nome ?: "Jogador"
+            card.findViewById<TextView>(R.id.apelidoPedido).text =
+                if (perfil == null) "Quer adicionar você como amigo" else "@${perfil.nickname}"
+            card.findViewById<View>(R.id.botaoVerPerfilPedido).setOnClickListener {
+                startActivity(Intent(this, PerfilPublicoActivity::class.java)
+                    .putExtra(PerfilPublicoActivity.EXTRA_UID, pedido.remetenteId))
+            }
+            card.findViewById<View>(R.id.botaoAceitarPedido).setOnClickListener { responderPedido(pedido, true) }
+            card.findViewById<View>(R.id.botaoRecusarPedido).setOnClickListener { responderPedido(pedido, false) }
+            lista.addView(card)
+            lifecycleScope.launch {
+                AvatarStorage.mostrar(this@NotificacoesActivity, avatar, perfil?.avatar.orEmpty())
             }
         }
 
         // Outras atividades
         if (atividades.isEmpty() && pedidosPendentes.isEmpty()) {
-            lista.addView(
-                UI.texto(
-                    this,
-                    "Ainda não há atividades para mostrar.",
-                    15f,
-                    true
-                )
-            )
+            lista.addView(TextView(this).apply {
+                text = "Ainda não há atividades para mostrar."
+                gravity = Gravity.CENTER
+                textSize = 15f
+                setTextColor(getColor(R.color.texto_secundario))
+                setPadding(0, dp(36), 0, 0)
+            })
             return
         }
 
-        atividades.values
-            .sortedByDescending { it.instante }
-            .take(60)
-            .forEach { item ->
-
-                val card = UI.painel(this, item.titulo)
-
-                card.addView(
-                    UI.texto(this, item.descricao, 14f, true)
-                )
-
-                if (item.instante > 0) {
-                    card.addView(
-                        UI.texto(
-                            this,
-                            SimpleDateFormat(
-                                "dd/MM HH:mm",
-                                Locale.getDefault()
-                            ).format(Date(item.instante)),
-                            12f,
-                            true
-                        )
-                    )
-                }
-
-                card.addView(
-                    UI.botao(this, "Abrir") {
-                        item.abrir()
-                    }
-                )
-
-                lista.addView(
-                    card,
-                    LinearLayout.LayoutParams(-1, -2).apply {
-                        topMargin = dp(12)
-                    }
-                )
+        val hoje = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date())
+        atividades.values.sortedByDescending { it.instante }.take(60).forEach { item ->
+            val card = layoutInflater.inflate(R.layout.item_atividade, lista, false)
+            val icone = when {
+                item.titulo.startsWith("✉") -> R.drawable.ic_gt_mail
+                item.titulo.startsWith("💬") -> R.drawable.ic_gt_chat
+                else -> R.drawable.ic_gt_groups
             }
+            card.findViewById<ImageView>(R.id.iconeAtividade).setImageResource(icone)
+            card.findViewById<TextView>(R.id.tituloAtividade).text =
+                item.titulo.removePrefix("✉").removePrefix("🎮").removePrefix("💬").trim()
+            card.findViewById<TextView>(R.id.descricaoAtividade).text = item.descricao
+            card.findViewById<TextView>(R.id.horarioAtividade).apply {
+                if (item.instante > 0) {
+                    val dia = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date(item.instante))
+                    val hora = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(item.instante))
+                    text = if (dia == hoje) "Hoje, $hora" else
+                        SimpleDateFormat("dd/MM", Locale.getDefault()).format(Date(item.instante)) + ", $hora"
+                } else visibility = View.GONE
+            }
+            card.findViewById<View>(R.id.botaoAbrirAtividade).setOnClickListener { item.abrir() }
+            lista.addView(card)
+        }
     }
 
     private fun dp(n: Int) = UI.dp(this, n)

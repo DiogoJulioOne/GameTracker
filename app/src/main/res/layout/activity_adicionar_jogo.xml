@@ -1,56 +1,84 @@
-<?xml version='1.0' encoding='utf-8'?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_tela_gametracker" android:fillViewport="true">
-
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
-
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/bg_tela_gametracker" android:fillViewport="true"
+    android:fitsSystemWindows="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="20dp" android:paddingBottom="18dp" android:orientation="vertical"
+        android:focusableInTouchMode="true">
         <include layout="@layout/gt_brand_header" />
-        <ImageButton android:id="@+id/buttonVoltarJogo" android:layout_width="48dp"
-            android:layout_height="48dp" android:padding="12dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_gt_back" android:tint="@color/texto"
-            android:contentDescription="@string/voltar" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/adicionar_jogo" android:textColor="@color/texto" android:textSize="26sp" android:textStyle="bold" android:fontFamily="sans-serif-medium" />
-
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:layout_marginBottom="8dp" android:text="@string/nome_do_jogo" android:textColor="@color/texto_secundario" android:textSize="14sp" />
-
-        <AutoCompleteTextView android:id="@+id/editTituloJogo" style="@style/CampoTexto" android:hint="@string/exemplo_jogo" android:inputType="textCapSentences" />
-
-        <TextView android:id="@+id/textoDicaCatalogo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Pesquise pelo nome para ver sugestões locais, ou digite qualquer jogo." android:textColor="@color/texto_secundario" android:textSize="12sp" />
-
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:layout_marginBottom="8dp" android:text="@string/plataforma" android:textColor="@color/texto_secundario" android:textSize="14sp" />
-
-        <EditText android:id="@+id/editPlataforma" style="@style/CampoTexto" android:hint="@string/exemplo_plataforma" android:inputType="textCapSentences" />
-
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:layout_marginBottom="8dp" android:text="@string/status" android:textColor="@color/texto_secundario" android:textSize="14sp" />
-
-        <TextView android:id="@+id/spinnerStatus" android:layout_width="match_parent"
-            android:layout_height="54dp" android:background="@drawable/bg_campo"
-            android:paddingHorizontal="14dp" android:gravity="center_vertical"
-            android:textColor="@color/texto" android:textSize="16sp"
-            android:text="Quero jogar"
-            android:drawableEnd="@drawable/ic_gt_chevron_down" android:drawableTint="@color/texto"
-            android:drawablePadding="12dp" android:clickable="true" android:focusable="true"
-            android:contentDescription="Selecionar status do jogo" />
-
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:layout_marginBottom="8dp" android:text="@string/data_inicio" android:textColor="@color/texto_secundario" android:textSize="14sp" />
-
-        <EditText android:id="@+id/editDataInicio" style="@style/CampoTexto" android:hint="@string/exemplo_data" android:inputType="date" />
-
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:layout_marginBottom="8dp" android:text="@string/horas_jogadas" android:textColor="@color/texto_secundario" android:textSize="14sp" />
-
-        <EditText android:id="@+id/editHorasJogadas" style="@style/CampoTexto" android:hint="@string/exemplo_horas" android:inputType="numberDecimal" android:digits="0123456789.," />
-
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:layout_marginBottom="8dp" android:text="@string/progresso" android:textColor="@color/texto_secundario" android:textSize="14sp" />
-
-        <EditText android:id="@+id/editProgresso" style="@style/CampoTexto" android:hint="@string/exemplo_progresso" android:inputType="number" android:digits="0123456789" />
-
-        <TextView android:id="@+id/textoBarraProgresso" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Ajuste rápido do progresso (opcional)" android:textColor="@color/texto_secundario" android:textSize="12sp" />
-        <SeekBar android:id="@+id/seekProgressoJogo" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="0" android:progressTint="@color/destaque" android:thumbTint="@color/destaque" />
-
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:layout_marginBottom="8dp" android:text="@string/observacoes" android:textColor="@color/texto_secundario" android:textSize="14sp" />
-
-        <EditText android:id="@+id/editObservacoes" style="@style/CampoTexto" android:gravity="top|start" android:hint="@string/exemplo_observacoes" android:inputType="textCapSentences|textMultiLine" android:minHeight="110dp" android:padding="14dp" android:singleLine="false" />
-
-        <Button android:textColor="@color/black" android:id="@+id/buttonSalvarJogo" style="@style/BotaoPrincipal" android:layout_marginTop="28dp" android:text="@string/adicionar" android:textAllCaps="false" android:fontFamily="sans-serif-medium" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageButton android:id="@+id/buttonVoltarJogo" android:layout_width="40dp" android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_gt_back"
+                android:padding="11dp" android:tint="@color/texto" android:contentDescription="@string/voltar" />
+            <TextView android:id="@+id/tituloFormularioJogo" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Adicionar jogo" android:textSize="20sp" android:textStyle="bold" android:textColor="@color/texto" />
+        </LinearLayout>
+        <TextView android:id="@+id/subtituloFormularioJogo" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp" android:text="Adicione um jogo à sua Biblioteca."
+            android:textSize="13sp" android:textColor="@color/texto_secundario" />
+        <FrameLayout android:layout_width="match_parent" android:layout_height="78dp"
+            android:background="@drawable/bg_card_detalhe" android:clipToOutline="true" android:layout_marginBottom="6dp">
+            <ImageView android:id="@+id/previewCapaJogo" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:visibility="gone" android:scaleType="centerCrop" android:contentDescription="Capa do jogo" />
+            <LinearLayout android:id="@+id/legendaCapaAutomatica" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:paddingHorizontal="14dp" android:gravity="center_vertical" android:orientation="horizontal">
+                <ImageView android:layout_width="44dp" android:layout_height="44dp" android:src="@drawable/ic_gt_gamepad"
+                    android:tint="@color/destaque" android:importantForAccessibility="no" />
+                <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Capa automática do jogo"
+                        android:textColor="@color/texto" android:textStyle="bold" android:textSize="15sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Busque o jogo pelo nome"
+                        android:textColor="@color/texto_secundario" android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
+            <LinearLayout style="@style/BibliotecaCampoBloco">
+                <TextView style="@style/BibliotecaCampoRotulo" android:text="Nome do jogo" android:labelFor="@+id/editTituloJogo" />
+                <AutoCompleteTextView android:id="@id/editTituloJogo" style="@style/BibliotecaCampoEntrada"
+                    android:hint="Nome do jogo" android:inputType="textCapWords" android:completionThreshold="1" />
+            </LinearLayout>
+            <LinearLayout style="@style/BibliotecaCampoBloco">
+                <TextView style="@style/BibliotecaCampoRotulo" android:text="Plataforma" android:labelFor="@+id/editPlataforma" />
+                <EditText android:id="@id/editPlataforma" style="@style/BibliotecaCampoEntrada"
+                    android:hint="PC, PlayStation, Xbox…" android:inputType="textCapWords" />
+            </LinearLayout>
+            <LinearLayout style="@style/BibliotecaCampoBloco">
+                <TextView style="@style/BibliotecaCampoRotulo" android:text="Status" android:labelFor="@+id/spinnerStatus" />
+                <TextView android:id="@id/spinnerStatus" style="@style/BibliotecaCampoEntrada"
+                    android:hint="Selecionar status" android:gravity="center_vertical" android:clickable="true" android:focusable="true" android:drawableEnd="@drawable/ic_gt_chevron_down" android:drawableTint="@color/texto_secundario" />
+            </LinearLayout>
+            <LinearLayout style="@style/BibliotecaCampoBloco">
+                <TextView style="@style/BibliotecaCampoRotulo" android:text="Data de início" android:labelFor="@+id/editDataInicio" />
+                <EditText android:id="@id/editDataInicio" style="@style/BibliotecaCampoEntrada"
+                    android:hint="dia/mês/ano" android:inputType="date" android:focusable="false" />
+            </LinearLayout>
+            <LinearLayout style="@style/BibliotecaCampoBloco">
+                <TextView style="@style/BibliotecaCampoRotulo" android:text="Horas jogadas" android:labelFor="@+id/editHorasJogadas" />
+                <EditText android:id="@id/editHorasJogadas" style="@style/BibliotecaCampoEntrada"
+                    android:hint="0,0" android:inputType="numberDecimal" android:digits="0123456789.," />
+            </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:text="Progresso" android:labelFor="@+id/editProgresso" android:textColor="@color/texto" android:textStyle="bold" />
+            <EditText android:id="@id/editProgresso" style="@style/BibliotecaCampoEntrada"
+                android:layout_width="46dp" android:gravity="end" android:hint="0"
+                android:inputType="number" android:maxLength="3" android:textColor="@color/destaque" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="%"
+                android:textColor="@color/destaque" />
+        </LinearLayout>
+        <SeekBar android:id="@+id/seekProgressoJogo" android:layout_width="match_parent" android:layout_height="32dp"
+            android:max="100" android:thumbTint="@color/destaque" android:progressTint="@color/destaque"
+            android:contentDescription="@string/progresso" />
+        <EditText android:id="@+id/editObservacoes" style="@style/CampoTexto"
+            android:layout_height="wrap_content" android:minHeight="78dp" android:layout_marginTop="6dp"
+            android:hint="Observações (opcional)" android:inputType="textCapSentences|textMultiLine"
+            android:singleLine="false" android:textSize="14sp" android:gravity="top|start" android:padding="12dp" />
+        <Space android:layout_width="1dp" android:layout_height="12dp" android:layout_weight="1" />
+        <Button android:id="@+id/buttonSalvarJogo" style="@style/BotaoPrincipal" android:layout_height="48dp"
+            android:layout_marginTop="8dp" android:textColor="@color/black" android:text="Adicionar jogo" />
     </LinearLayout>
 </ScrollView>

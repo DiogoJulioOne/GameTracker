@@ -38,7 +38,7 @@ class MatchActivity : AppCompatActivity() {
         vazio = findViewById(R.id.textoVazioDescoberta)
         pesquisa = findViewById(R.id.editPesquisaDescoberta)
         vazio.setOnClickListener { if (!ocupada) recarregar() }
-        findViewById<TextView>(R.id.buttonLupa).setOnClickListener {
+        findViewById<View>(R.id.buttonLupa).setOnClickListener {
             pesquisa.visibility = if (pesquisa.visibility == View.VISIBLE) View.GONE else View.VISIBLE
             if (pesquisa.visibility == View.GONE) pesquisa.setText("")
         }
@@ -88,6 +88,7 @@ class MatchActivity : AppCompatActivity() {
             it.jogoFavorito.contains(termo, true) ||
             it.jogosPublicos.any { nome -> nome.contains(termo, true) } }
         vazio.visibility = if (visiveis.isEmpty()) View.VISIBLE else View.GONE
+        atualizarIndicador(visiveis.size)
         if (visiveis.isEmpty()) {
             vazio.text = if (termo.isNotBlank())
                 "Nenhum jogador encontrado nesta pesquisa."
@@ -107,18 +108,58 @@ class MatchActivity : AppCompatActivity() {
         ativarDeslize(topo, visiveis[0])
     }
 
+    /** Mostra até 3 jogos como "capas" geradas pelo app (não há imagem de capa de outros jogadores). */
+    private fun preencherJogosEmComum(card: View, jogos: List<String>) {
+        val lista = card.findViewById<android.widget.LinearLayout>(R.id.listaJogosEmComumDescoberta)
+        val aviso = card.findViewById<TextView>(R.id.textoJogosEmComumDescoberta)
+        lista.removeAllViews()
+        if (jogos.isEmpty()) {
+            aviso.visibility = View.VISIBLE
+            lista.visibility = View.GONE
+            return
+        }
+        aviso.visibility = View.GONE
+        lista.visibility = View.VISIBLE
+        val inflater = LayoutInflater.from(this)
+        jogos.take(3).forEach { titulo ->
+            val item = inflater.inflate(R.layout.item_jogo_em_comum, lista, false)
+            item.findViewById<TextView>(R.id.textoTituloEmComum).text = titulo
+            com.example.gametracker.utils.CapaJogo.aplicar(item, titulo, 14f)
+            lista.addView(item)
+        }
+    }
+
+    /** Pontos = quantos jogadores ainda restam na pilha (máximo 4); o primeiro é o atual. */
+    private fun atualizarIndicador(total: Int) {
+        val indicador = findViewById<android.widget.LinearLayout>(R.id.indicadorDescoberta)
+        indicador.removeAllViews()
+        val d = resources.displayMetrics.density
+        repeat(minOf(total, 4)) { i ->
+            val ponto = View(this).apply {
+                setBackgroundResource(if (i == 0) R.drawable.bg_ponto_ativo else R.drawable.bg_ponto_inativo)
+            }
+            indicador.addView(ponto, android.widget.LinearLayout.LayoutParams((8 * d).toInt(), (8 * d).toInt()).apply {
+                marginStart = (5 * d).toInt(); marginEnd = (5 * d).toInt()
+            })
+        }
+    }
+
     private fun criarCard(jogador: SocialRepository.Jogador): View {
         val card = LayoutInflater.from(this).inflate(R.layout.item_descoberta, pilha, false)
         card.findViewById<TextView>(R.id.textoNomeDescoberta).text = jogador.nome
         card.findViewById<TextView>(R.id.textoNicknameDescoberta).text = "@${jogador.nickname}"
         card.findViewById<TextView>(R.id.textoBioDescoberta).text = jogador.bio.ifBlank { "Vamos jogar juntos?" }
-        card.findViewById<TextView>(R.id.textoJogoFavoritoDescoberta).text =
-            jogador.jogoFavorito.ifBlank { "Jogador" }
-        card.findViewById<TextView>(R.id.textoJogosEmComumDescoberta).text =
-            if (jogador.jogosPublicos.isEmpty()) "Ainda sem jogos em comum"
-            else "🎮 ${jogador.jogosPublicos.size} em comum: " +
-                jogador.jogosPublicos.take(2).joinToString(", ") +
-                (if (jogador.jogosPublicos.size > 2) "…" else "")
+        card.findViewById<TextView>(R.id.textoJogoFavoritoDescoberta).apply {
+            if (jogador.jogoFavorito.isBlank()) visibility = View.GONE
+            else text = "🎮 ${jogador.jogoFavorito}"
+        }
+        preencherJogosEmComum(card, jogador.jogosPublicos)
+        card.findViewById<TextView>(R.id.botaoPassarDescoberta).setOnClickListener {
+            if (!ocupada) processarAcao(card, jogador, false)
+        }
+        card.findViewById<TextView>(R.id.botaoPedirAmizadeDescoberta).setOnClickListener {
+            if (!ocupada) processarAcao(card, jogador, true)
+        }
         card.findViewById<TextView>(R.id.botaoVerPerfilDescoberta).setOnClickListener {
             startActivity(Intent(this, PerfilPublicoActivity::class.java)
                 .putExtra(PerfilPublicoActivity.EXTRA_UID, jogador.id))
@@ -150,28 +191,7 @@ class MatchActivity : AppCompatActivity() {
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     if (event.actionMasked == MotionEvent.ACTION_UP &&
                         abs(distancia) > view.width * 0.25f && !ocupada) {
-                        val gostou = distancia > 0
-                        ocupada = true
-                        view.animate().translationX(if (gostou) view.width * 1.35f else -view.width * 1.35f)
-                            .alpha(0f).setDuration(170).withEndAction {
-                                lifecycleScope.launch {
-                                    try {
-                                        if (gostou) social.solicitarAmizade(jogador.id)
-                                        else social.passarJogador(jogador.id)
-                                        perfis.removeAll { it.id == jogador.id }
-                                        ocupada = false
-                                        desenhar()
-                                        if (gostou) Toast.makeText(this@MatchActivity,
-                                            "Pedido de amizade enviado para @${jogador.nickname}",
-                                            Toast.LENGTH_LONG).show()
-                                    } catch (e: Exception) {
-                                        ocupada = false
-                                        desenhar()
-                                        Toast.makeText(this@MatchActivity,
-                                            "Falha ao enviar: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
-                                    }
-                                }
-                            }.start()
+                        processarAcao(view, jogador, distancia > 0)
                     } else {
                         view.animate().translationX(0f).translationY(0f).rotation(0f)
                             .setDuration(160).start()
@@ -182,4 +202,37 @@ class MatchActivity : AppCompatActivity() {
             }
         }
     }
+    /** A mudança de card acontece apenas após resposta do Firebase. */
+    private fun processarAcao(card: View, jogador: SocialRepository.Jogador, pedir: Boolean) {
+        if (ocupada) return
+        ocupada = true
+        card.animate().translationX(if (pedir) card.width * 1.2f else -card.width * 1.2f)
+            .alpha(0f).setDuration(170).withEndAction {
+                lifecycleScope.launch {
+                    try {
+                        val novo = if (pedir) social.solicitarAmizade(jogador.id)
+                                   else { social.passarJogador(jogador.id); false }
+                        perfis.removeAll { it.id == jogador.id }
+                        ocupada = false
+                        desenhar()
+                        if (pedir) Toast.makeText(this@MatchActivity,
+                            if (novo) "Pedido de amizade enviado para @${jogador.nickname}"
+                            else "Você já havia enviado um pedido para @${jogador.nickname}",
+                            Toast.LENGTH_SHORT).show()
+                    } catch (erro: Exception) {
+                        ocupada = false
+                        card.animate().cancel()
+                        card.translationX = 0f
+                        card.translationY = 0f
+                        card.rotation = 0f
+                        card.alpha = 1f
+                        desenhar()
+                        Toast.makeText(this@MatchActivity,
+                            "Não foi possível ${if (pedir) "enviar o pedido" else "passar o jogador"}: ${erro.localizedMessage}",
+                            Toast.LENGTH_LONG).show()
+                    }
+                }
+            }.start()
+    }
+
 }

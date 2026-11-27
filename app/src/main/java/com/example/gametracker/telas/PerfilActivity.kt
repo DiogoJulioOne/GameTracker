@@ -2,10 +2,14 @@ package com.example.gametracker.telas
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Button
 import android.widget.ProgressBar
 import android.widget.TextView
-import android.widget.Switch
+import android.widget.LinearLayout
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.view.View
+import com.example.gametracker.utils.ImagemJogo
+import com.example.gametracker.utils.CapaJogo
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.gametracker.R
@@ -13,67 +17,112 @@ import com.example.gametracker.dados.FirebaseUsuarioRepository
 import com.example.gametracker.dados.JogoRepository
 import com.example.gametracker.modelos.Jogo
 import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import java.util.Locale
 
 import com.example.gametracker.BottomNavigationHelper
 import com.example.gametracker.utils.AvatarStorage
+import com.example.gametracker.utils.FundoPerfil
+import com.example.gametracker.utils.FundosPerfil
+import com.example.gametracker.utils.StatusGamer
 
 class PerfilActivity : AppCompatActivity() {
     private val firebaseUsuarios by lazy { FirebaseUsuarioRepository() }
     private val jogos by lazy { JogoRepository(this) }
+    private val social by lazy { com.example.gametracker.dados.SocialRepository() }
+    private var carregamentoPerfil: Job? = null
+    private var ouvinteAmigos: com.google.firebase.firestore.ListenerRegistration? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_perfil)
 
         BottomNavigationHelper.configurar(this, BottomNavigationHelper.BottomTab.PERFIL)
+        com.example.gametracker.utils.CabecalhoGameTracker.configurar(this)
+        findViewById<View>(R.id.botaoVerBiblioteca).setOnClickListener {
+            startActivity(Intent(this, com.example.gametracker.MainActivity::class.java))
+        }
 
-        findViewById<Button>(R.id.buttonEditarPerfil).setOnClickListener {
+        findViewById<View>(R.id.buttonEditarPerfil).setOnClickListener {
             startActivity(Intent(this, EditarPerfilActivity::class.java))
             overridePendingTransition(R.anim.fade_in, R.anim.fade_out)
         }
-        findViewById<Switch>(R.id.switchEfeitoCards).apply {
-            isChecked = getSharedPreferences("gt_config", MODE_PRIVATE).getBoolean("tilt_cards", true)
-            setOnCheckedChangeListener { _, ligado ->
-                getSharedPreferences("gt_config", MODE_PRIVATE).edit().putBoolean("tilt_cards", ligado).apply()
-            }
+        findViewById<View>(R.id.buttonConfiguracoes).setOnClickListener {
+            startActivity(Intent(this, ConfiguracoesActivity::class.java))
         }
-        findViewById<Button>(R.id.buttonSairPerfil).setOnClickListener {
-            FirebaseAuth.getInstance().signOut()
-            startActivity(Intent(this, LoginActivity::class.java))
-            overridePendingTransition(R.anim.fade_in, R.anim.fade_out)
-            finishAffinity()
+        findViewById<View>(R.id.botaoStatusPerfil).setOnClickListener {
+            val uid = firebaseUsuarios.getCurrentUserUid() ?: return@setOnClickListener
+            val texto = findViewById<TextView>(R.id.textoStatusPerfil)
+            StatusGamer.escolher(this, texto.text.toString()) { novo ->
+                lifecycleScope.launch {
+                    try {
+                        firebaseUsuarios.salvarStatusGamer(uid, novo)
+                        texto.text = novo
+                    } catch (_: Exception) {
+                        android.widget.Toast.makeText(this@PerfilActivity,
+                            "Não foi possível publicar o status.", android.widget.Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
         }
     }
 
     override fun onResume() {
         super.onResume()
-        lifecycleScope.launch {
+        carregamentoPerfil?.cancel()
+        carregamentoPerfil = lifecycleScope.launch {
             val uid = FirebaseAuth.getInstance().currentUser?.uid
             if (uid == null) {
                 voltarAoLogin()
                 return@launch
             }
 
+            val banner = findViewById<ImageView>(R.id.bannerFundoPerfil)
+            banner.setImageResource(FundosPerfil.doUsuario(this@PerfilActivity, uid).imagem)
+            val avatar = findViewById<ImageView>(R.id.imagemAvatarPerfil)
+            val codigoEmCache = firebaseUsuarios.lerAvatarEmCache(uid)
+            val avatarEmCache = codigoEmCache?.let { codigo ->
+                launch { AvatarStorage.mostrar(this@PerfilActivity, avatar, codigo) }
+            }
+
             val usuarioMap = try {
-                try { firebaseUsuarios.sincronizarEmailVerificado() } catch (_: Exception) { }
+                try {
+                    firebaseUsuarios.sincronizarEmailVerificado()
+                } catch (cancelado: CancellationException) {
+                    throw cancelado
+                } catch (_: Exception) { }
                 firebaseUsuarios.carregarUsuarioAtual(uid)
+            } catch (cancelado: CancellationException) {
+                throw cancelado
             } catch (_: Exception) {
+                if (codigoEmCache == null) AvatarStorage.mostrar(this@PerfilActivity, avatar, "")
                 android.widget.Toast.makeText(this@PerfilActivity,
                     "Não foi possível carregar o perfil. Verifique sua conexão.",
                     android.widget.Toast.LENGTH_LONG).show()
                 return@launch
             }
+            ensureActive()
             if (usuarioMap == null) {
                 FirebaseAuth.getInstance().signOut()
                 voltarAoLogin()
                 return@launch
             }
 
+            val fundo = FundoPerfil.porId(usuarioMap[FundosPerfil.CAMPO_USUARIO])
+            FundosPerfil.guardar(this@PerfilActivity, uid, fundo)
+            banner.setImageResource(fundo.imagem)
             val usuario = mapearUsuario(usuarioMap, uid)
+            if (usuario.avatar != codigoEmCache) {
+                avatarEmCache?.cancel()
+                launch { AvatarStorage.mostrar(this@PerfilActivity, avatar, usuario.avatar) }
+            }
             val biblioteca = try { jogos.listar(uid) } catch (_: Exception) { emptyList() }
             exibirPerfil(usuario, biblioteca)
+            findViewById<TextView>(R.id.textoStatusPerfil).text =
+                firebaseUsuarios.lerStatusGamer(uid) ?: "Definir status"
         }
     }
 
@@ -83,7 +132,7 @@ class PerfilActivity : AppCompatActivity() {
         val email = dados["email"] as? String ?: ""
         val bio = dados["bio"] as? String ?: ""
         val jogoFavorito = dados["jogoFavorito"] as? String ?: ""
-        val avatar = dados["avatar"] as? String ?: "avatar_1"
+        val avatar = (dados["avatar"] as? String).orEmpty()
 
         return com.example.gametracker.modelos.Usuario(
             id = uid,
@@ -103,11 +152,8 @@ class PerfilActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.textoEmailPerfil)?.text = usuario.email.ifBlank { getString(R.string.nao_informado) }
         findViewById<TextView>(R.id.textoBioPerfil)?.text = usuario.bio.ifBlank { getString(R.string.nao_informado) }
         findViewById<TextView>(R.id.textoJogoFavoritoPerfil)?.text = usuario.jogoFavorito.ifBlank { getString(R.string.nao_informado) }
-        val avatarView = findViewById<android.widget.ImageView>(R.id.imagemAvatarPerfil)
-
-        lifecycleScope.launch {
-            AvatarStorage.mostrar(this@PerfilActivity, avatarView, usuario.avatar)
-        }
+        mostrarPrevias(usuario.id, biblioteca)
+        mostrarFavoritoEEstatisticas(usuario, biblioteca)
         preencherCard(R.id.cardTotalJogos, biblioteca.size, R.string.perfil_jogos)
         preencherCard(R.id.cardJogando, contarStatus(biblioteca, STATUS_JOGANDO), R.string.perfil_jogando)
         preencherCard(R.id.cardPausados, contarStatus(biblioteca, STATUS_PAUSADO), R.string.perfil_pausados)
@@ -133,6 +179,54 @@ class PerfilActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.textoPerfilVazio).visibility =
             if (biblioteca.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
     }
+
+    /** Quatro jogos da biblioteca como "capas" com o título por cima, como no design. */
+    private fun mostrarPrevias(uid: String, biblioteca: List<Jogo>) {
+        findViewById<TextView>(R.id.textoTituloBiblioteca).text = "Minha biblioteca (${biblioteca.size})"
+        val area = findViewById<LinearLayout>(R.id.previasJogosPerfil)
+        area.removeAllViews()
+        biblioteca.take(4).forEach { jogo ->
+            val item = layoutInflater.inflate(R.layout.item_jogo_em_comum, area, false) as FrameLayout
+            item.findViewById<TextView>(R.id.textoTituloEmComum).text = jogo.titulo
+            val foto = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
+            if (ImagemJogo.mostrar(this, uid, jogo.id, foto, jogo.titulo)) item.addView(foto, 0, FrameLayout.LayoutParams(-1, -1))
+            else CapaJogo.aplicar(item, jogo.titulo, 14f)
+            item.setOnClickListener {
+                startActivity(Intent(this, DetalhesJogoActivity::class.java)
+                    .putExtra(DetalhesJogoActivity.EXTRA_ID_JOGO, jogo.id))
+            }
+            area.addView(item)
+        }
+    }
+
+    /** Miniatura do jogo favorito (se estiver na biblioteca) e contagens de jogos, grupos e amigos. */
+    private fun mostrarFavoritoEEstatisticas(usuario: com.example.gametracker.modelos.Usuario, biblioteca: List<Jogo>) {
+        val miniatura = findViewById<ImageView>(R.id.imagemJogoFavoritoPerfil)
+        val favorito = biblioteca.firstOrNull { it.titulo.equals(usuario.jogoFavorito, ignoreCase = true) }
+        val temFoto = if (favorito != null) ImagemJogo.mostrar(this, usuario.id, favorito.id, miniatura, favorito.titulo)
+            else ImagemJogo.mostrarCatalogo(miniatura, usuario.jogoFavorito)
+        if (!temFoto) {
+            miniatura.setImageDrawable(null)
+            CapaJogo.aplicar(miniatura, usuario.jogoFavorito.ifBlank { "GameTracker" }, 10f)
+        }
+
+        findViewById<TextView>(R.id.textoStatJogos).text = biblioteca.size.toString()
+        lifecycleScope.launch {
+            try { findViewById<TextView>(R.id.textoStatGrupos).text = social.meusGrupos().size.toString() }
+            catch (_: Exception) { }
+        }
+        ouvinteAmigos?.remove()
+        ouvinteAmigos = social.acompanharAmizades { amizades, erro ->
+            if (erro == null) findViewById<TextView>(R.id.textoStatAmigos).text = amizades.size.toString()
+        }
+    }
+
+    override fun onDestroy() {
+        ouvinteAmigos?.remove()
+        super.onDestroy()
+    }
+
+    private fun dp(n: Int) = (n * resources.displayMetrics.density).toInt()
 
     private fun preencherCard(cardId: Int, valor: Int, label: Int) {
         val card = findViewById<android.widget.LinearLayout>(cardId)

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="gt_background">@color/fundo</color>
+    <color name="gt_input_bg">@color/gt_input</color>
+    <color name="gt_stroke">@color/borda</color>
+    <color name="gt_purple">@color/destaque</color>
+    <color name="gt_purple_light">@color/botao_secundario_fundo</color>
+    <color name="gt_purple_dark">@color/destaque_escuro</color>
+    <color name="gt_text_primary">@color/texto</color>
+    <color name="gt_text_secondary">@color/texto_secundario</color>
+    <color name="gt_text_hint">@color/texto_secundario</color>
+    <color name="gt_text_on_button">#000000</color>
+    <color name="gt_divider">@color/borda</color>
+    <color name="gt_secondary_button">@color/superficie</color>
+</resources>

@@ -36,7 +36,7 @@ object BottomNavigationHelper {
             if (item is android.view.ViewGroup) {
                 for (i in 0 until item.childCount) {
                     val filho = item.getChildAt(i)
-                    val cor = activity.getColor(if (selecionado) R.color.black else R.color.nav_texto_inativo)
+                    val cor = activity.getColor(if (selecionado) R.color.destaque else R.color.nav_texto_inativo)
                     (filho as? android.widget.TextView)?.setTextColor(cor)
                     (filho as? android.widget.ImageView)?.setColorFilter(cor)
                 }

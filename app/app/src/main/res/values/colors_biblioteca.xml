@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="gt_nav_ativo_fundo">#33D98AFD</color>
+    <color name="gt_status_pausado_texto">#9DB4FF</color>
+    <color name="gt_fab_icone">#1A0B2E</color>
+</resources>

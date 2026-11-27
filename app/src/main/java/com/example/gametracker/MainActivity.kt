@@ -6,7 +6,6 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
-import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -19,7 +18,6 @@ import com.example.gametracker.telas.AdicionarJogoActivity
 import com.example.gametracker.telas.DetalhesJogoActivity
 import com.example.gametracker.telas.LoginActivity
 import com.example.gametracker.telas.RankingActivity
-import com.example.gametracker.telas.PerfilActivity
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import android.content.Context
@@ -28,17 +26,19 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import com.google.firebase.auth.FirebaseAuth
-import com.example.gametracker.dados.FirebaseUsuarioRepository
+import com.example.gametracker.utils.EstiloJogo
 import com.example.gametracker.utils.CapaJogo
 import android.view.inputmethod.InputMethodManager
+import android.widget.ImageView
+import android.widget.Toast
+import com.example.gametracker.utils.ImagemJogo
 
 class MainActivity : AppCompatActivity(), SensorEventListener {
 
     private val jogos by lazy { JogoRepository(this) }
 
-    private val firebaseUsuarios by lazy {
-        FirebaseUsuarioRepository()
-    }
+    private val preferenciasFavoritos by lazy { getSharedPreferences("gt_biblioteca_favoritos", MODE_PRIVATE) }
+    private var favoritos = emptySet<String>()
 
     private lateinit var listaJogos: LinearLayout
     private lateinit var textoVazio: TextView
@@ -54,9 +54,11 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var sensorManager: SensorManager
     private var acelerometro: Sensor? = null
 
-    private var ultimaAtualizacaoSensor = 0L
-    private var suavizadoX = 0f
-    private var suavizadoY = 0f
+    private var telaVirada = false
+    private var inicioVirada = 0L
+    private var dialogoSugestao: androidx.appcompat.app.AlertDialog? = null
+    private var ultimaSugestao = 0L
+    private var ultimoJogoSugerido: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -71,6 +73,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         BottomNavigationHelper.configurar(this, BottomNavigationHelper.BottomTab.BIBLIOTECA)
 
         configurarFiltros()
+        configurarChipsBiblioteca()
         editPesquisaJogos.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -79,16 +82,22 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             override fun afterTextChanged(s: Editable?) = Unit
         })
 
-        findViewById<View>(R.id.buttonAbrirRanking).setOnClickListener {
-            startActivity(Intent(this, RankingActivity::class.java))
+        findViewById<View>(R.id.botaoNotificacoes).setOnClickListener {
+            startActivity(Intent(this, com.example.gametracker.telas.NotificacoesActivity::class.java))
         }
 
-        findViewById<View>(R.id.botaoPesquisarBiblioteca).setOnClickListener {
-            editPesquisaJogos.visibility = if (editPesquisaJogos.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-            if (editPesquisaJogos.visibility == View.VISIBLE) editPesquisaJogos.requestFocus()
+        findViewById<View>(R.id.botaoMaisBiblioteca).setOnClickListener {
+            DialogosGameTracker.menu(this, "Biblioteca",
+                listOf("Ranking de jogadores", "Resumo da coleção", "Sair da conta")) { indice ->
+                when (indice) {
+                    0 -> startActivity(Intent(this, RankingActivity::class.java))
+                    1 -> mostrarResumo()
+                    2 -> voltarAoLogin()
+                }
+            }
         }
 
-        findViewById<Button>(R.id.buttonAdicionarJogo).setOnClickListener {
+        findViewById<View>(R.id.buttonAdicionarJogo).setOnClickListener {
 
             startActivity(
                 Intent(
@@ -99,46 +108,17 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         }
 
 
-        lifecycleScope.launch {
-            val uid = FirebaseAuth.getInstance().currentUser?.uid
-
-            if (uid == null) {
-                voltarAoLogin()
-                return@launch
-            }
-            usuarioId = uid
-
-            try {
-                val dadosUsuario = firebaseUsuarios.carregarUsuarioAtual(uid)
-                val nomeUsuario = dadosUsuario?.get("nome") as? String ?: "Usuário"
-                // O cabeçalho mantém a legenda da referência; os dados do usuário são preservados.
-                findViewById<TextView>(R.id.textoBoasVindas).text =
-                    "Gerencie seus jogos e acompanhe seu progresso."
-                atualizarLista()
-                oferecerImportacaoLegada(uid)
-            } catch (_: Exception) {
-                findViewById<TextView>(R.id.textoBoasVindas).text = "Gerencie seus jogos e acompanhe seu progresso."
-                // Não desloga o usuário apenas por uma falha de rede.
-            }
-        }
+        FirebaseAuth.getInstance().currentUser?.uid?.let(::oferecerImportacaoLegada)
     }
 
     override fun onResume() {
         super.onResume()
-        baseX = null
-        baseY = null
-        suavizadoX = 0f
-        suavizadoY = 0f
-        ultimaAtualizacaoSensor = 0L
-        // Limpa qualquer transformacao antiga, inclusive ao desativar no Perfil.
-        resetarMovimentoCards()
-
-        if (getSharedPreferences("gt_config", MODE_PRIVATE).getBoolean("tilt_cards", true)) acelerometro?.let {
-            sensorManager.registerListener(
-                this,
-                it,
-                SensorManager.SENSOR_DELAY_NORMAL
-            )
+        telaVirada = false
+        inicioVirada = 0L
+        if (getSharedPreferences("gt_config", MODE_PRIVATE).getBoolean("tilt_cards", true)) {
+            acelerometro?.let {
+                sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
+            }
         }
 
         // Revalida o usuário atual ao voltar de outra tela para evitar manter uma lista vazia
@@ -171,7 +151,6 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         )
 
         sensorManager.unregisterListener(this)
-        resetarMovimentoCards()
         super.onPause()
     }
 
@@ -184,6 +163,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         if (cacheUid != donoId) {
             jogosCarregados = emptyList()
             cachePronto = false
+            favoritos = preferenciasFavoritos.getStringSet(donoId, emptySet()).orEmpty().toSet()
             cacheUid = donoId
             renderizarLista()
         }
@@ -213,6 +193,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 jogo.plataforma.contains(consulta, true)
             val correspondeAoStatus = when (filtroStatusSelecionado) {
                 FILTRO_TODOS -> true
+                FILTRO_FAVORITOS -> jogo.id in favoritos
                 FILTRO_PAUSADO -> jogo.status.equals(FILTRO_PAUSADO, true)
                 FILTRO_ZERADO -> jogo.status.equals(FILTRO_ZERADO, true) ||
                     jogo.status.equals(STATUS_CONCLUIDO_ANTERIOR, true)
@@ -220,18 +201,6 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             }
             correspondeAoTexto && correspondeAoStatus
         }
-        findViewById<TextView>(R.id.resumoTotal).text = "🎮 ${jogosCarregados.size}\nJogos"
-        findViewById<TextView>(R.id.resumoJogando).text =
-            "▶ ${jogosCarregados.count { it.status.equals("Jogando", true) }}\nJogando"
-        findViewById<TextView>(R.id.resumoZerados).text =
-            "🏆 ${jogosCarregados.count { it.status.equals("Zerado", true) || it.status.equals("Concluído", true) }}\nZerados"
-        val horas = jogosCarregados.mapNotNull { it.horasJogadas }.sum()
-        val progressos = jogosCarregados.mapNotNull { it.progresso }
-        findViewById<TextView>(R.id.resumoHoras).text =
-            "⏱ ${"%.1f".format(horas)} h\nRegistradas"
-        findViewById<TextView>(R.id.resumoMediaProgresso).text =
-            if (progressos.isEmpty()) "—\nProgresso médio"
-            else "${progressos.average().toInt()}%\nProgresso médio"
         listaJogos.removeAllViews()
         textoContagem.text = resources.getQuantityString(
             R.plurals.contagem_jogos, lista.size, lista.size)
@@ -239,19 +208,28 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         textoVazio.setText(if (jogosCarregados.isEmpty()) R.string.colecao_vazia
             else R.string.nenhum_jogo_encontrado)
 
-        lista.forEach { jogo ->
+        lista.forEachIndexed { indice, jogo ->
             val card = LayoutInflater.from(this@MainActivity)
                 .inflate(R.layout.item_jogo, listaJogos, false)
             CapaJogo.aplicar(card.findViewById(R.id.textoCapaJogo), jogo.titulo)
+            val imagem = card.findViewById<ImageView>(R.id.imagemCapaJogo)
+            val temCapa = ImagemJogo.mostrar(this, usuarioId.orEmpty(), jogo.id, imagem, jogo.titulo)
+            imagem.visibility = if (temCapa) View.VISIBLE else View.GONE
             card.findViewById<TextView>(R.id.textoCapaJogo).apply {
+                visibility = if (temCapa) View.GONE else View.VISIBLE
                 text = "🎮"
-                contentDescription = "Capa ilustrativa de ${jogo.titulo}; não é a arte oficial"
+                contentDescription = if (temCapa) null else "Capa ilustrativa de ${jogo.titulo}"
             }
             card.findViewById<TextView>(R.id.textoTituloJogo).text = jogo.titulo
             card.findViewById<TextView>(R.id.textoPlataformaJogo).text = jogo.plataforma
-            card.findViewById<TextView>(R.id.textoStatusJogo).text = jogo.status
+            card.findViewById<TextView>(R.id.textoStatusJogo).apply {
+                text = jogo.status
+                EstiloJogo.aplicarStatus(this, jogo.status)
+            }
+            card.findViewById<ImageView>(R.id.iconePlataformaJogo)
+                .setImageResource(EstiloJogo.iconePlataforma(this, jogo.plataforma))
             card.findViewById<TextView>(R.id.textoProgressoCard).apply {
-                text = "Progresso: ${jogo.progresso ?: 0}%"
+                text = "${jogo.progresso ?: 0}%"
                 visibility = if (jogo.progresso != null) View.VISIBLE else View.GONE
             }
             card.findViewById<android.widget.ProgressBar>(R.id.progressoCardJogo).apply {
@@ -262,32 +240,115 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 startActivity(Intent(this@MainActivity, DetalhesJogoActivity::class.java)
                     .putExtra(DetalhesJogoActivity.EXTRA_ID_JOGO, jogo.id))
             }
-            card.findViewById<View>(R.id.menuJogo).setOnClickListener { ancora ->
-                android.widget.PopupMenu(this@MainActivity, ancora).apply {
-                    menu.add(0, 1, 0, "Ver detalhes")
-                    menu.add(0, 2, 1, "Editar jogo")
-                    menu.add(0, 3, 2, "Excluir jogo")
-                    setOnMenuItemClickListener { opcao ->
-                        when (opcao.itemId) {
-                            1 -> startActivity(Intent(this@MainActivity, DetalhesJogoActivity::class.java)
-                                .putExtra(DetalhesJogoActivity.EXTRA_ID_JOGO, jogo.id))
-                            2 -> startActivity(Intent(this@MainActivity, AdicionarJogoActivity::class.java)
-                                .putExtra(AdicionarJogoActivity.EXTRA_ID_JOGO, jogo.id))
-                            3 -> confirmarExclusao(jogo)
-                        }
-                        true
-                    }
-                    show()
+            val favorito = jogo.id in favoritos
+            card.findViewById<ImageView>(R.id.favoritoJogo).apply {
+                setImageResource(if (favorito) R.drawable.ic_biblioteca_favorito_ativo else R.drawable.ic_biblioteca_favorito)
+                setColorFilter(getColor(if (favorito) R.color.botao_lilas else R.color.white))
+                contentDescription = if (favorito) "Remover ${jogo.titulo} dos favoritos"
+                    else "Adicionar ${jogo.titulo} aos favoritos"
+                setOnClickListener {
+                    val uid = usuarioId ?: return@setOnClickListener
+                    favoritos = if (favorito) favoritos - jogo.id else favoritos + jogo.id
+                    preferenciasFavoritos.edit().putStringSet(uid, favoritos).apply()
+                    renderizarLista()
                 }
             }
-            listaJogos.addView(card)
+            card.setOnLongClickListener {
+                DialogosGameTracker.menu(this, jogo.titulo, listOf("Ver detalhes", "Editar jogo", "Excluir jogo")) { opcao ->
+                    when (opcao) {
+                        0 -> card.performClick()
+                        1 -> startActivity(Intent(this, AdicionarJogoActivity::class.java)
+                            .putExtra(AdicionarJogoActivity.EXTRA_ID_JOGO, jogo.id))
+                        2 -> confirmarExclusao(jogo)
+                    }
+                }
+                true
+            }
+            if (indice % 2 == 0) {
+                val fileira = LinearLayout(this@MainActivity).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.TOP
+                }
+                listaJogos.addView(fileira, LinearLayout.LayoutParams(-1, -2).apply {
+                    bottomMargin = (10 * resources.displayMetrics.density).toInt()
+                })
+            }
+            val fileira = listaJogos.getChildAt(listaJogos.childCount - 1) as LinearLayout
+            fileira.addView(card, LinearLayout.LayoutParams(0, -2, 1f).apply {
+                if (indice % 2 == 0) rightMargin = (4 * resources.displayMetrics.density).toInt()
+                else leftMargin = (4 * resources.displayMetrics.density).toInt()
+            })
+            if (indice % 2 == 0 && indice == lista.lastIndex) {
+                fileira.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply {
+                    leftMargin = (4 * resources.displayMetrics.density).toInt()
+                })
+            }
+        }
+    }
+
+    private fun mostrarResumo() {
+        val zerados = jogosCarregados.count { it.status.equals(FILTRO_ZERADO, true) || it.status.equals(STATUS_CONCLUIDO_ANTERIOR, true) }
+        val jogando = jogosCarregados.count { it.status.equals(FILTRO_JOGANDO, true) }
+        val horas = jogosCarregados.sumOf { it.horasJogadas ?: 0.0 }
+        val progressos = jogosCarregados.mapNotNull { it.progresso }
+        val media = if (progressos.isEmpty()) "—" else "${progressos.average().toInt()}%"
+        DialogosGameTracker.exibir(this, "Resumo da coleção", alternativa = "Fechar") { corpo ->
+            val linhas = listOf("${jogosCarregados.size} jogos", "$jogando jogando", "$zerados zerados",
+                "${"%.1f".format(horas)} horas registradas", "$media de progresso médio")
+            corpo.addView(TextView(this).apply {
+                text = linhas.joinToString("\n")
+                setLineSpacing(4 * resources.displayMetrics.density, 1f)
+                setTextColor(getColor(R.color.texto))
+            })
+        }
+    }
+
+    /** Ícones dos chips de filtro (o tint é ajustado em atualizarChipsBiblioteca). */
+    private fun aplicarIconesChips() {
+        val ids = listOf(R.id.chipTodos, R.id.chipJogando, R.id.chipZerados, R.id.chipFavoritos)
+        val icones = listOf(R.drawable.ic_gt_grid, R.drawable.ic_gt_gamepad,
+            R.drawable.ic_gt_check_circle, R.drawable.ic_biblioteca_favorito)
+        val lado = (16 * resources.displayMetrics.density).toInt()
+        ids.forEachIndexed { i, id ->
+            val chip = findViewById<TextView>(id)
+            val d = androidx.core.content.ContextCompat.getDrawable(this, icones[i])?.mutate()
+                ?.apply { setBounds(0, 0, lado, lado) }
+            chip.setCompoundDrawablesRelative(d, null, null, null)
+            chip.compoundDrawablePadding = (6 * resources.displayMetrics.density).toInt()
+        }
+    }
+
+    private fun configurarChipsBiblioteca() {
+        aplicarIconesChips()
+        val ids = listOf(R.id.chipTodos, R.id.chipJogando, R.id.chipZerados, R.id.chipFavoritos)
+        val filtros = listOf(FILTRO_TODOS, FILTRO_JOGANDO, FILTRO_ZERADO, FILTRO_FAVORITOS)
+        ids.forEachIndexed { indice, id ->
+            findViewById<TextView>(id).setOnClickListener {
+                filtroStatusSelecionado = filtros[indice]
+                atualizarChipsBiblioteca()
+                renderizarLista()
+            }
+        }
+        atualizarChipsBiblioteca()
+    }
+
+    private fun atualizarChipsBiblioteca() {
+        val ids = listOf(R.id.chipTodos, R.id.chipJogando, R.id.chipZerados, R.id.chipFavoritos)
+        val filtros = listOf(FILTRO_TODOS, FILTRO_JOGANDO, FILTRO_ZERADO, FILTRO_FAVORITOS)
+        ids.forEachIndexed { indice, id ->
+            val chip = findViewById<TextView>(id)
+            val ativo = filtroStatusSelecionado == filtros[indice]
+            chip.setBackgroundResource(if (ativo) R.drawable.bg_botao_principal else R.drawable.bg_gt_chip)
+            val corChip = getColor(if (ativo) R.color.black else R.color.texto)
+            chip.setTextColor(corChip)
+            chip.compoundDrawableTintList = android.content.res.ColorStateList.valueOf(corChip)
         }
     }
 
     private fun configurarFiltros() {
-        val opcoes = listOf("Todos", "Jogando", "Pausado", "Zerado", "Quero jogar")
+        val opcoes = listOf("Todos", "Jogando", "Pausado", "Zerado", "Quero jogar", "Favoritos")
         val valores = listOf(FILTRO_TODOS, FILTRO_JOGANDO, FILTRO_PAUSADO,
-            FILTRO_ZERADO, FILTRO_QUERO_JOGAR)
+            FILTRO_ZERADO, FILTRO_QUERO_JOGAR, FILTRO_FAVORITOS)
         val botao = findViewById<View>(R.id.botaoFiltroUnico)
         botao.setOnClickListener {
             botao.animate().scaleX(.96f).scaleY(.96f).setDuration(80).withEndAction {
@@ -296,6 +357,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             DialogosGameTracker.filtroBiblioteca(this, opcoes,
                 valores.indexOf(filtroStatusSelecionado).coerceAtLeast(0)) { indice ->
                 filtroStatusSelecionado = valores[indice]
+                atualizarChipsBiblioteca()
                 botao.contentDescription = "Filtrar jogos. Exibindo ${opcoes[indice]}"
                 renderizarLista()
             }
@@ -308,7 +370,12 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             getString(R.string.excluir), sim = {
                 lifecycleScope.launch {
                     try {
-                        usuarioId?.let { jogos.excluir(jogo.id, it) }
+                        usuarioId?.let { uid ->
+                            jogos.excluir(jogo.id, uid)
+                            favoritos = favoritos - jogo.id
+                            preferenciasFavoritos.edit().putStringSet(uid, favoritos).apply()
+                            ImagemJogo.excluir(this@MainActivity, uid, jogo.id)
+                        }
                         atualizarLista()
                     } catch (_: Exception) {
                         android.widget.Toast.makeText(this@MainActivity,
@@ -353,71 +420,67 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         finish()
     }
 
-    private var baseX: Float? = null
-    private var baseY: Float? = null
-
-    private fun resetarMovimentoCards() {
-        if (!::listaJogos.isInitialized) return
-        for (i in 0 until listaJogos.childCount) {
-            listaJogos.getChildAt(i).apply {
-                rotationX = 0f
-                rotationY = 0f
-                translationX = 0f
-                translationY = 0f
-            }
+    /** Tela virada para baixo: eixo Z negativo. Só dispara uma vez por gesto. */
+    override fun onSensorChanged(event: SensorEvent?) {
+        if (event?.sensor?.type != Sensor.TYPE_ACCELEROMETER) return
+        if (!getSharedPreferences("gt_config", MODE_PRIVATE).getBoolean("tilt_cards", true)) return
+        val z = event.values[2]
+        val agora = android.os.SystemClock.elapsedRealtime()
+        // Exige cerca de meio segundo com a tela para baixo: evita disparos ao balançar.
+        if (z > -3.0f) {
+            telaVirada = false
+            inicioVirada = 0L
+            return
+        }
+        if (z > -8.0f || telaVirada || dialogoSugestao?.isShowing == true) {
+            if (z > -8.0f) inicioVirada = 0L
+            return
+        }
+        if (inicioVirada == 0L) inicioVirada = agora
+        if (agora - inicioVirada >= 550L && agora - ultimaSugestao > 1800L) {
+            telaVirada = true
+            inicioVirada = 0L
+            ultimaSugestao = agora
+            sugerirJogo()
         }
     }
 
-    override fun onSensorChanged(event: SensorEvent?) {
-        if (event?.sensor?.type != Sensor.TYPE_ACCELEROMETER ||
-            !::listaJogos.isInitialized) return
-
-        if (!getSharedPreferences("gt_config", MODE_PRIVATE)
-                .getBoolean("tilt_cards", true)) {
-            resetarMovimentoCards()
+    private fun sugerirJogo() {
+        if (usuarioId == null) return
+        if (jogosCarregados.isEmpty()) {
+            Toast.makeText(this, "Adicione jogos à Biblioteca para receber sugestões.",
+                Toast.LENGTH_SHORT).show()
             return
         }
+        val candidatos = jogosCarregados.filter { it.id != ultimoJogoSugerido }
+            .ifEmpty { jogosCarregados }
+        val sorteado = candidatos.random()
+        ultimoJogoSugerido = sorteado.id
 
-        val x = event.values[0]
-        val y = event.values[1]
-        // O primeiro evento serve de referencia: o card comeca reto.
-        if (baseX == null || baseY == null) {
-            baseX = x
-            baseY = y
-            return
+        val dialogo = DialogosGameTracker.exibir(this, "Jogo sorteado",
+            "Você virou a tela para baixo. Que tal jogar?", "Ver detalhes", {
+                startActivity(Intent(this, DetalhesJogoActivity::class.java)
+                    .putExtra(DetalhesJogoActivity.EXTRA_ID_JOGO, sorteado.id))
+            }, "Sortear outro", { sugerirJogo() }) { corpo ->
+            corpo.addView(TextView(this).apply {
+                text = sorteado.titulo
+                setTextColor(getColor(R.color.texto))
+                textSize = 16f
+                val margem = (14 * resources.displayMetrics.density).toInt()
+                setPadding(margem, margem, margem, margem)
+                setBackgroundResource(R.drawable.bg_campo)
+            })
         }
-
-        val agora = android.os.SystemClock.elapsedRealtime()
-        if (agora - ultimaAtualizacaoSensor < 80L) return
-        ultimaAtualizacaoSensor = agora
-
-        val deltaX = (x - baseX!!).coerceIn(-5f, 5f)
-        val deltaY = (y - baseY!!).coerceIn(-5f, 5f)
-        suavizadoX = suavizadoX * 0.85f + deltaX * 0.15f
-        suavizadoY = suavizadoY * 0.85f + deltaY * 0.15f
-
-        // Movimento sutil em pixels, sem perspectiva 3D que deitava o card.
-        val limite = 5f * resources.displayMetrics.density
-        val deslocamentoX = (-suavizadoX * 1.5f * resources.displayMetrics.density)
-            .coerceIn(-limite, limite)
-        val deslocamentoY = (suavizadoY * 1.5f * resources.displayMetrics.density)
-            .coerceIn(-limite, limite)
-
-        for (i in 0 until listaJogos.childCount) {
-            val card = listaJogos.getChildAt(i)
-            val visivel = android.graphics.Rect()
-            if (card.getGlobalVisibleRect(visivel)) {
-                card.rotationX = 0f
-                card.rotationY = 0f
-                card.translationX = deslocamentoX
-                card.translationY = deslocamentoY
-            }
+        dialogoSugestao = dialogo
+        dialogo.setOnDismissListener {
+            if (dialogoSugestao === dialogo) dialogoSugestao = null
         }
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
 
     private companion object {
+        const val FILTRO_FAVORITOS = "Favoritos"
         const val FILTRO_TODOS = "Todos"
         const val FILTRO_JOGANDO = "Jogando"
         const val FILTRO_PAUSADO = "Pausado"

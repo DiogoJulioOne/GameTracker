@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_card_biblioteca" android:clipChildren="false" android:paddingBottom="11dp">
+ <FrameLayout android:layout_width="match_parent" android:layout_height="92dp" android:background="@drawable/bg_capa_biblioteca" android:clipToOutline="true">
+  <ImageView android:id="@+id/imagemCapaJogo" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:visibility="gone" android:contentDescription="Capa do jogo"/>
+  <TextView android:id="@+id/textoCapaJogo" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="🎮" android:textSize="32sp" android:textColor="@color/destaque"/>
+  <ImageView android:id="@+id/menuJogo" android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="top|end" android:layout_margin="6dp" android:padding="7dp" android:background="@drawable/bg_gt_icon_button_dark" android:src="@drawable/ic_gt_more_vertical" android:tint="@color/white" android:contentDescription="Ações do jogo" android:clickable="true" android:focusable="true"/>
+ </FrameLayout>
+ <TextView android:id="@+id/textoTituloJogo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="10dp" android:layout_marginTop="9dp" android:textColor="@color/texto" android:textSize="14sp" android:fontFamily="sans-serif-medium" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+ <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="10dp" android:layout_marginTop="5dp" android:gravity="center_vertical" android:orientation="horizontal">
+  <ImageView android:id="@+id/iconePlataformaJogo" android:layout_width="14dp" android:layout_height="14dp" android:tint="@color/texto_secundario" android:contentDescription="" />
+  <TextView android:id="@+id/textoPlataformaJogo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="5dp" android:layout_marginEnd="4dp" android:textColor="@color/texto_secundario" android:textSize="11sp" android:maxLines="1" android:ellipsize="end" />
+  <TextView android:id="@+id/textoStatusJogo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingHorizontal="8dp" android:paddingVertical="3dp" android:background="@drawable/bg_gt_badge_violet" android:textColor="@color/destaque" android:textSize="10sp" android:textStyle="bold" android:maxLines="1" android:gravity="center_vertical" />
+ </LinearLayout>
+ <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="10dp" android:layout_marginTop="9dp" android:gravity="center_vertical" android:orientation="horizontal">
+  <ProgressBar android:id="@+id/progressoCardJogo" style="?android:attr/progressBarStyleHorizontal" android:layout_width="0dp" android:layout_height="6dp" android:layout_weight="1" android:max="100" android:progressDrawable="@drawable/progress_card_jogo" android:visibility="gone"/>
+  <TextView android:id="@+id/textoProgressoCard" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:textColor="@color/texto" android:textSize="11sp" android:textStyle="bold" android:visibility="gone"/>
+ </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#33A855DF"/><stroke android:width="1dp" android:color="#88A855DF"/><corners android:radius="50dp"/></shape>

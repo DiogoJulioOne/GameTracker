@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+ <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="46dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="2dp">
+  <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/ic_gt_gamepad" android:tint="@color/destaque" android:contentDescription="" />
+  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="Game" android:textColor="@color/texto" android:textSize="21sp" android:textStyle="bold" />
+  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tracker" android:textColor="@color/destaque" android:textSize="21sp" android:textStyle="bold" />
+  <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+  <FrameLayout android:id="@+id/botaoNotificacoes" android:layout_width="40dp" android:layout_height="40dp" android:clickable="true" android:focusable="true" android:contentDescription="Notificações">
+   <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center" android:src="@drawable/ic_gt_bell" android:tint="@color/texto" android:contentDescription="" />
+   <View android:id="@+id/pontoNotificacao" android:layout_width="8dp" android:layout_height="8dp" android:layout_gravity="top|end" android:layout_marginTop="8dp" android:layout_marginEnd="9dp" android:background="@drawable/bg_gt_dot" android:visibility="gone" />
+  </FrameLayout>
+  <ImageView android:id="@+id/botaoMaisCabecalho" android:layout_width="40dp" android:layout_height="40dp" android:padding="8dp" android:src="@drawable/ic_gt_more_vertical" android:tint="@color/texto" android:contentDescription="Mais opções" android:clickable="true" android:focusable="true" />
+ </LinearLayout>
+ <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="6dp" android:background="@color/borda" />
+</LinearLayout>

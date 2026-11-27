@@ -22,7 +22,9 @@ class MarcaGameTrackerView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         if (width > 0) {
             paint.shader = LinearGradient(0f, 0f, width.toFloat(), 0f,
-                intArrayOf(0xFFC68FFF.toInt(), 0xFFE8BAFF.toInt(), 0xFFD0A1FB.toInt()),
+                intArrayOf(context.getColor(com.example.gametracker.R.color.destaque),
+                    context.getColor(com.example.gametracker.R.color.botao_lilas_ativo),
+                    context.getColor(com.example.gametracker.R.color.destaque)),
                 null, Shader.TileMode.CLAMP)
         }
         super.onDraw(canvas)

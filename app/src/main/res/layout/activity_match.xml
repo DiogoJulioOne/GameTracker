@@ -1,126 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/bg_tela_gametracker">
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_tela_gametracker" android:fitsSystemWindows="true">
 
-    <LinearLayout
-        android:id="@+id/topoDescoberta"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="20dp"
-        android:layout_marginTop="18dp"
-        android:layout_marginEnd="20dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+ <!-- Marca d'água do controle (decoração do design) -->
+ <ImageView android:layout_width="120dp" android:layout_height="120dp" android:layout_marginTop="60dp" android:layout_marginEnd="2dp" android:alpha="0.16" android:src="@drawable/ic_gt_gamepad" android:tint="@color/destaque" android:contentDescription="" app:layout_constraintTop_toTopOf="parent" app:layout_constraintEnd_toEndOf="parent" />
 
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-            <com.example.gametracker.utils.MarcaGameTrackerView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="GameTracker" android:textColor="@color/destaque" android:textSize="26sp" android:fontFamily="sans-serif-black" android:letterSpacing="-0.035" android:textStyle="bold"/>
-            <TextView android:id="@+id/tituloDescoberta" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Descobrir" android:textColor="@color/texto" android:textSize="25sp" android:textStyle="bold"/>
-        </LinearLayout>
+ <LinearLayout android:id="@+id/topoDescoberta" android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginStart="14dp" android:layout_marginEnd="14dp" android:layout_marginTop="6dp" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="46dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="2dp">
+   <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/ic_gt_gamepad" android:tint="@color/destaque" android:contentDescription="" />
+   <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="Game" android:textColor="@color/texto" android:textSize="21sp" android:textStyle="bold" />
+   <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tracker" android:textColor="@color/destaque" android:textSize="21sp" android:textStyle="bold" />
+   <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+   <ImageView android:id="@+id/buttonLupa" android:layout_width="40dp" android:layout_height="40dp" android:padding="8dp" android:src="@drawable/ic_gt_search" android:tint="@color/texto" android:contentDescription="Pesquisar jogadores" android:clickable="true" android:focusable="true" />
+  </LinearLayout>
+  <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="6dp" android:background="@color/borda" />
 
-        <TextView
-            android:id="@+id/buttonLupa"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
-            android:background="@drawable/bg_botao_principal"
-            android:contentDescription="@string/descoberta_lupa_desc"
-            android:gravity="center"
-            android:text="⌕"
-            android:textColor="@color/black"
-            android:textSize="20sp" />
-    </LinearLayout>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:layout_marginTop="18dp" android:paddingHorizontal="2dp">
+   <ImageView android:layout_width="44dp" android:layout_height="44dp" android:padding="11dp" android:background="@drawable/bg_gt_icon_circle" android:src="@drawable/ic_gt_compass" android:tint="@color/destaque" android:contentDescription="" />
+   <TextView android:id="@+id/tituloDescoberta" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:text="Descobrir" android:textColor="@color/texto" android:textSize="28sp" android:textStyle="bold" />
+  </LinearLayout>
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:paddingHorizontal="2dp" android:text="Encontre jogadores com o mesmo estilo que você." android:textColor="@color/texto_secundario" android:textSize="13sp" />
+  <EditText android:id="@+id/editPesquisaDescoberta" style="@style/CampoTexto" android:layout_height="44dp" android:layout_marginTop="10dp" android:hint="Pesquisar jogadores ou jogos..." android:inputType="textCapWords" android:imeOptions="actionSearch" android:visibility="gone" />
+ </LinearLayout>
 
-    <EditText
-        android:id="@+id/editPesquisaDescoberta"
-        style="@style/CampoTexto"
-        android:layout_width="0dp"
-        android:layout_height="52dp"
-        android:layout_marginStart="20dp"
-        android:layout_marginTop="12dp"
-        android:layout_marginEnd="20dp"
-        android:hint="@string/descoberta_pesquisa_hint"
-        android:imeOptions="actionSearch"
-        android:inputType="textCapWords"
-        android:visibility="gone"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/topoDescoberta" />
+ <FrameLayout android:layout_width="0dp" android:layout_height="0dp" android:layout_marginHorizontal="12dp" android:layout_marginTop="14dp" android:layout_marginBottom="6dp" app:layout_constraintTop_toBottomOf="@id/topoDescoberta" app:layout_constraintBottom_toTopOf="@id/indicadorDescoberta" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
+  <FrameLayout android:id="@+id/pilhaDescoberta" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:paddingBottom="5dp" />
+  <TextView android:id="@+id/textoVazioDescoberta" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:padding="20dp" android:text="Nenhum jogador no momento" android:textColor="@color/texto_secundario" android:textSize="16sp" android:visibility="gone" />
+ </FrameLayout>
 
-    <FrameLayout
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginStart="18dp"
-        android:layout_marginTop="14dp"
-        android:layout_marginEnd="18dp"
-        android:layout_marginBottom="12dp"
-        app:layout_constraintBottom_toTopOf="@id/bottomNavigation"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/editPesquisaDescoberta">
+ <LinearLayout android:id="@+id/indicadorDescoberta" android:layout_width="0dp" android:layout_height="16dp" android:layout_marginBottom="10dp" android:gravity="center" android:orientation="horizontal" app:layout_constraintBottom_toTopOf="@id/bottomNavigation" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
 
-        <FrameLayout
-            android:id="@+id/pilhaDescoberta"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:paddingTop="4dp"
-            android:paddingBottom="8dp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="top"
-            android:orientation="horizontal"
-            android:gravity="center"
-            android:padding="8dp">
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:background="@drawable/bg_botao_secundario"
-                android:padding="8dp"
-                android:text="✕  Esquerda: passar"
-                android:textColor="@color/black"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-            <View android:layout_width="8dp" android:layout_height="1dp" />
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:background="@drawable/bg_botao_principal"
-                android:padding="8dp"
-                android:text="➜  Direita: pedir amizade"
-                android:textColor="@color/black"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/textoVazioDescoberta"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:padding="24dp"
-            android:text="@string/descoberta_sem_resultados"
-            android:textColor="@color/texto_secundario"
-            android:textSize="16sp"
-            android:visibility="gone" />
-    </FrameLayout>
-
-    <include
-        android:id="@+id/bottomNavigation"
-        layout="@layout/bottom_navigation"
-        android:layout_width="0dp"
-        android:layout_height="78dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+ <include android:id="@+id/bottomNavigation" layout="@layout/bottom_navigation" android:layout_width="0dp" android:layout_height="70dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>

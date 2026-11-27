@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/bottomNavigation" android:layout_width="match_parent" android:layout_height="70dp" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/bg_nav_barra" android:paddingHorizontal="8dp" android:paddingVertical="8dp">
+ <LinearLayout android:id="@+id/navDescobrir" android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="1" android:layout_marginHorizontal="3dp" android:gravity="center" android:orientation="vertical" android:background="@drawable/bg_nav_inativo" android:clickable="true" android:focusable="true" android:contentDescription="Descobrir">
+  <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_gt_compass" android:tint="@color/nav_texto_inativo" android:contentDescription="" />
+  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Descobrir" android:fontFamily="sans-serif-medium" android:textColor="@color/nav_texto_inativo" android:textSize="11sp" android:maxLines="1"/>
+ </LinearLayout>
+ <LinearLayout android:id="@+id/navGrupos" android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="1" android:layout_marginHorizontal="3dp" android:gravity="center" android:orientation="vertical" android:background="@drawable/bg_nav_inativo" android:clickable="true" android:focusable="true" android:contentDescription="Grupos">
+  <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_gt_groups" android:tint="@color/nav_texto_inativo" android:contentDescription="" />
+  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Grupos" android:fontFamily="sans-serif-medium" android:textColor="@color/nav_texto_inativo" android:textSize="11sp" android:maxLines="1"/>
+ </LinearLayout>
+ <LinearLayout android:id="@+id/navBiblioteca" android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="1" android:layout_marginHorizontal="3dp" android:gravity="center" android:orientation="vertical" android:background="@drawable/bg_nav_inativo" android:clickable="true" android:focusable="true" android:contentDescription="Biblioteca">
+  <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_gt_library" android:tint="@color/nav_texto_inativo" android:contentDescription="" />
+  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Biblioteca" android:fontFamily="sans-serif-medium" android:textColor="@color/nav_texto_inativo" android:textSize="11sp" android:maxLines="1"/>
+ </LinearLayout>
+ <LinearLayout android:id="@+id/navPerfil" android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="1" android:layout_marginHorizontal="3dp" android:gravity="center" android:orientation="vertical" android:background="@drawable/bg_nav_inativo" android:clickable="true" android:focusable="true" android:contentDescription="Perfil">
+  <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_gt_user" android:tint="@color/nav_texto_inativo" android:contentDescription="" />
+  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Perfil" android:fontFamily="sans-serif-medium" android:textColor="@color/nav_texto_inativo" android:textSize="11sp" android:maxLines="1"/>
+ </LinearLayout>
+ <LinearLayout android:id="@+id/navChat" android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="1" android:layout_marginHorizontal="3dp" android:gravity="center" android:orientation="vertical" android:background="@drawable/bg_nav_inativo" android:clickable="true" android:focusable="true" android:contentDescription="Chat">
+  <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_gt_chat" android:tint="@color/nav_texto_inativo" android:contentDescription="" />
+  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Chat" android:fontFamily="sans-serif-medium" android:textColor="@color/nav_texto_inativo" android:textSize="11sp" android:maxLines="1"/>
+ </LinearLayout>
+</LinearLayout>

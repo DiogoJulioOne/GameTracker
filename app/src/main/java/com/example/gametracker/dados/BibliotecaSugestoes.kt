@@ -3,6 +3,8 @@ package com.example.gametracker.dados
 /** Lista local de sugestões, sem API paga ou imagens protegidas por licença. */
 object BibliotecaSugestoes {
     val jogos = listOf(
+        "Ecos de Valenor", "Neon District", "Raízes Antigas",
+        "Reinos Fragmentados", "Órbita Final", "Horizontes Perdidos",
         "Minecraft",
         "Hollow Knight",
         "Hollow Knight Silksong",

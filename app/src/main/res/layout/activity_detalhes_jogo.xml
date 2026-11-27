@@ -1,51 +1,97 @@
-<?xml version='1.0' encoding='utf-8'?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_tela_gametracker" android:fillViewport="true">
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_tela_gametracker" android:fillViewport="true" android:fitsSystemWindows="true">
+ <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="12dp" android:paddingTop="6dp" android:paddingBottom="24dp">
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+  <!-- Marca centralizada -->
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="horizontal">
+   <ImageView android:layout_width="30dp" android:layout_height="30dp" android:src="@drawable/ic_gt_gamepad" android:tint="@color/destaque" android:contentDescription="" />
+   <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="Game" android:textColor="@color/texto" android:textSize="22sp" android:textStyle="bold" />
+   <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tracker" android:textColor="@color/destaque" android:textSize="22sp" android:textStyle="bold" />
+  </LinearLayout>
 
-        <include layout="@layout/gt_brand_header" />
-        <ImageButton android:id="@+id/buttonVoltarDetalhes" android:layout_width="48dp"
-            android:layout_height="48dp" android:padding="12dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_gt_back" android:tint="@color/texto"
-            android:contentDescription="@string/voltar" />
-        <TextView android:id="@+id/capaDetalheJogo" android:layout_width="match_parent" android:layout_height="150dp" android:gravity="center" android:padding="20dp" android:layout_marginBottom="18dp" android:textColor="@color/texto" android:textSize="25sp" android:textStyle="bold" android:maxLines="3" />
+  <!-- Barra: voltar / título / menu -->
+  <LinearLayout android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="10dp" android:gravity="center_vertical" android:orientation="horizontal" android:background="@drawable/bg_barra_topo" android:paddingHorizontal="6dp">
+   <ImageButton android:id="@+id/buttonVoltarDetalhes" android:layout_width="44dp" android:layout_height="44dp" android:padding="11dp" android:background="@null" android:src="@drawable/ic_gt_back" android:tint="@color/texto" android:contentDescription="@string/voltar" />
+   <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp" android:text="Detalhes do jogo" android:textColor="@color/texto" android:textSize="18sp" android:textStyle="bold" />
+   <ImageView android:id="@+id/botaoMaisDetalhes" android:layout_width="44dp" android:layout_height="44dp" android:padding="10dp" android:src="@drawable/ic_gt_more_vertical" android:tint="@color/texto" android:contentDescription="Mais opções" android:clickable="true" android:focusable="true" />
+  </LinearLayout>
 
-        <TextView android:id="@+id/textoTituloDetalhe" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/texto" android:textSize="28sp" android:textStyle="bold" android:fontFamily="sans-serif-medium" />
+  <!-- Capa -->
+  <FrameLayout android:layout_width="match_parent" android:layout_height="150dp" android:layout_marginTop="14dp" android:background="@drawable/bg_banner_detalhe_clip" android:clipToOutline="true">
+   <ImageView android:id="@+id/imagemDetalheJogo" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:visibility="gone" android:contentDescription="Capa do jogo" />
+   <TextView android:id="@+id/capaDetalheJogo" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:padding="20dp" android:textColor="@color/texto" android:textSize="22sp" android:textStyle="bold" android:maxLines="3" />
+   <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_banner_detalhe_borda" />
+  </FrameLayout>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:background="@drawable/bg_card_jogo" android:orientation="vertical" android:padding="18dp">
-
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/plataforma" android:textColor="@color/texto_secundario" android:textSize="14sp" />
-
-            <TextView android:id="@+id/textoPlataformaDetalhe" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="@color/texto" android:textSize="17sp" />
-
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="@string/status" android:textColor="@color/texto_secundario" android:textSize="14sp" />
-
-            <TextView android:id="@+id/textoStatusDetalhe" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="@color/destaque" android:textSize="17sp" />
-
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="@string/data_inicio" android:textColor="@color/texto_secundario" android:textSize="14sp" />
-
-            <TextView android:id="@+id/textoDataInicioDetalhe" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="@color/texto" android:textSize="17sp" />
-
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="@string/horas_jogadas" android:textColor="@color/texto_secundario" android:textSize="14sp" />
-
-            <TextView android:id="@+id/textoHorasJogadasDetalhe" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="@color/texto" android:textSize="17sp" />
-
-            <TextView android:id="@+id/textoProgressoDetalhe" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:textColor="@color/texto_secundario" android:textSize="14sp" />
-
-            <ProgressBar android:id="@+id/progressBarJogo" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="12dp" android:layout_marginTop="8dp" android:max="100" android:progress="0" android:progressTint="@color/destaque" android:progressBackgroundTint="@color/borda" />
-
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="14dp" android:gravity="center_vertical">
-                <Button android:id="@+id/botaoMenosProgresso" style="@style/BotaoSecundario" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="− 10%" android:textColor="@color/black" android:textAllCaps="false" android:fontFamily="sans-serif-medium" />
-                <Button android:id="@+id/botaoMaisProgresso" style="@style/BotaoSecundario" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="12dp" android:layout_height="48dp" android:text="+ 10%" android:textColor="@color/black" android:textAllCaps="false" android:fontFamily="sans-serif-medium" />
-            </LinearLayout>
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Altere o progresso rapidamente. Os dados são salvos no Firebase." android:textColor="@color/texto_secundario" android:textSize="12sp" />
-
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="@string/observacoes" android:textColor="@color/texto_secundario" android:textSize="14sp" />
-
-            <TextView android:id="@+id/textoObservacoesDetalhe" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="@color/texto" android:textSize="16sp" />
-        </LinearLayout>
-
-        <Button android:textColor="@color/black" android:id="@+id/buttonEditarDetalhes" style="@style/BotaoPrincipal" android:layout_marginTop="24dp" android:text="@string/editar_jogo" android:textAllCaps="false" android:fontFamily="sans-serif-medium" />
+  <!-- Miniatura + título + chips -->
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:paddingHorizontal="4dp" android:gravity="center_vertical" android:orientation="horizontal">
+   <FrameLayout android:layout_width="64dp" android:layout_height="64dp" android:background="@drawable/bg_miniatura_detalhe" android:padding="2dp">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_miniatura_clip" android:clipToOutline="true">
+     <ImageView android:id="@+id/iconeCapaDetalhe" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:visibility="gone" android:contentDescription="" />
+     <TextView android:id="@+id/textoMiniaturaDetalhe" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="🎮" android:textSize="24sp" />
+    </FrameLayout>
+   </FrameLayout>
+   <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="14dp" android:orientation="vertical">
+    <TextView android:id="@+id/textoTituloDetalhe" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/texto" android:textSize="20sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal">
+     <LinearLayout android:id="@+id/chipPlataformaDetalhe" android:layout_width="wrap_content" android:layout_height="30dp" android:gravity="center_vertical" android:orientation="horizontal" android:background="@drawable/bg_chip_plataforma" android:paddingHorizontal="12dp">
+      <ImageView android:id="@+id/iconeChipPlataforma" android:layout_width="16dp" android:layout_height="16dp" android:tint="@color/texto" android:contentDescription="" />
+      <TextView android:id="@+id/textoChipPlataforma" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:textColor="@color/texto" android:textSize="13sp" android:maxLines="1" />
+     </LinearLayout>
+     <View android:layout_width="1dp" android:layout_height="16dp" android:layout_marginHorizontal="10dp" android:background="@color/borda" />
+     <TextView android:id="@+id/textoChipStatus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingHorizontal="12dp" android:paddingVertical="6dp" android:background="@drawable/bg_gt_badge_violet" android:textColor="@color/destaque" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" />
     </LinearLayout>
+   </LinearLayout>
+  </LinearLayout>
+
+  <!-- Card principal -->
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:orientation="vertical" android:background="@drawable/bg_card_detalhe" android:padding="14dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="50dp" android:gravity="center_vertical" android:orientation="horizontal">
+     <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_gt_gamepad" android:tint="@color/destaque" android:contentDescription="" />
+     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="14dp" android:text="Plataforma" android:textColor="@color/texto_secundario" android:textSize="14sp" />
+     <TextView android:id="@+id/textoPlataformaDetalhe" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/texto" android:textSize="14sp" android:textStyle="bold" android:maxLines="1" />
+    </LinearLayout>
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/borda" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="50dp" android:gravity="center_vertical" android:orientation="horizontal">
+     <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_gt_target" android:tint="@color/destaque" android:contentDescription="" />
+     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="14dp" android:text="Status" android:textColor="@color/texto_secundario" android:textSize="14sp" />
+     <TextView android:id="@+id/textoStatusDetalhe" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingHorizontal="12dp" android:paddingVertical="5dp" android:background="@drawable/bg_gt_badge_violet" android:textColor="@color/destaque" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" />
+    </LinearLayout>
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/borda" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="50dp" android:gravity="center_vertical" android:orientation="horizontal">
+     <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_gt_calendar" android:tint="@color/destaque" android:contentDescription="" />
+     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="14dp" android:text="Data de início" android:textColor="@color/texto_secundario" android:textSize="14sp" />
+     <TextView android:id="@+id/textoDataInicioDetalhe" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/texto" android:textSize="14sp" android:textStyle="bold" android:maxLines="1" />
+    </LinearLayout>
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/borda" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="50dp" android:gravity="center_vertical" android:orientation="horizontal">
+     <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_gt_clock" android:tint="@color/destaque" android:contentDescription="" />
+     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="14dp" android:text="Horas jogadas" android:textColor="@color/texto_secundario" android:textSize="14sp" />
+     <TextView android:id="@+id/textoHorasJogadasDetalhe" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/texto" android:textSize="14sp" android:textStyle="bold" android:maxLines="1" />
+    </LinearLayout>
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/borda" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="50dp" android:gravity="center_vertical" android:orientation="horizontal">
+     <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_gt_layers" android:tint="@color/destaque" android:contentDescription="" />
+     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="14dp" android:text="Progresso" android:textColor="@color/texto_secundario" android:textSize="14sp" />
+     <TextView android:id="@+id/textoProgressoDetalhe" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/texto" android:textSize="14sp" android:textStyle="bold" />
+    </LinearLayout>
+    <ProgressBar android:id="@+id/progressBarJogo" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginStart="38dp" android:layout_marginBottom="6dp" android:max="100" android:progress="0" android:progressDrawable="@drawable/progress_card_jogo" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="8dp">
+     <Button android:id="@+id/botaoMenosProgresso" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:background="@drawable/bg_botao_lilas_pill" android:stateListAnimator="@null" android:minHeight="0dp" android:text="− 10%" android:textColor="@color/black" android:textSize="18sp" android:textStyle="bold" android:textAllCaps="false" />
+     <Button android:id="@+id/botaoMaisProgresso" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="12dp" android:layout_height="48dp" android:background="@drawable/bg_botao_lilas_pill" android:stateListAnimator="@null" android:minHeight="0dp" android:text="+ 10%" android:textColor="@color/black" android:textSize="18sp" android:textStyle="bold" android:textAllCaps="false" />
+    </LinearLayout>
+   </LinearLayout>
+
+  <!-- Observações -->
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:orientation="horizontal" android:background="@drawable/bg_card_observacoes" android:padding="16dp">
+   <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/ic_gt_chat_bubble" android:tint="@color/destaque" android:contentDescription="" />
+   <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Observações" android:textColor="@color/texto" android:textSize="16sp" android:textStyle="bold" />
+    <TextView android:id="@+id/textoObservacoesDetalhe" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="@color/texto_secundario" android:textSize="14sp" />
+   </LinearLayout>
+  </LinearLayout>
+
+  <!-- Editar -->
+  <TextView android:id="@+id/buttonEditarDetalhes" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="18dp" android:background="@drawable/bg_botao_lilas_pill" android:gravity="center" android:text="@string/editar_jogo" android:textColor="@color/black" android:textSize="18sp" android:textStyle="bold" android:drawableStart="@drawable/ic_gt_pencil" android:drawableTint="@color/black" android:drawablePadding="10dp" android:paddingHorizontal="24dp" android:clickable="true" android:focusable="true" />
+ </LinearLayout>
 </ScrollView>
